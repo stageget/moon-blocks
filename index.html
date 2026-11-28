@@ -9,8 +9,7 @@ IDEA: 廟裡的供桌，籤條和筊杯就擺在上面
 PICTURE: 遊戲桌面本身：三支籤、兩個筊杯、戰鬥血條
 COLOUR and TYPE: 朱紅主色、金色點綴、米色紙底；Noto Serif TC 標題、Noto Sans TC 內文
 LAYOUT: 頂部紅色狀態列，左邊主舞台，右邊陣容與紀錄，窄螢幕上下疊 */
-:root{color-scheme:light dark;--bg:light-dark(#f7eedc,#170d0a);--ink:light-dark(#2b1510,#f3e3cc);--mute:light-dark(#7a5a4c,#b8998a);--card:light-dark(#fffaf0,#25150f);--line:light-dark(#e2cfae,#4a2e22);--red:#b3201f;--red2:light-dark(#8f1717,#e2564a);--gold:#e0a526;--jade:light-dark(#2f7d5b,#5dbb8e)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:light-dark(#f7eedc,#170d0a);--ink:light-dark(#2b1510,#f3e3cc);--mute:light-dark(#7a5a4c,#b8998a);--card:light-dark(#fffaf0,#25150f);--line:light-dark(#e2cfae,#4a2e22);--red:#b3201f;--red2:light-dark(#8f1717,#e2564a);--gold:#e0a526;--jade:light-dark(#2f7d5b,#5dbb8e)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
 header{background:var(--red);color:#fff6e4;padding:14px max(4vw,16px);display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
@@ -185,12 +184,106 @@ button.u{cursor:pointer;border-radius:10px}button.u:hover{background:rgba(255,25
 .o-s{background:var(--jade)}.o-l{background:#c9862a}.o-y{background:#5b4a7a}
 .big{font:900 clamp(40px,8vw,64px)/1 "Noto Serif TC",serif;color:var(--red2)}
 .note{font-size:13px;color:var(--mute);margin:0}
+
+/* ===== game shell ===== */
+html,body{height:100%}
+body{background:#120806;color:#fff6e4;overflow:hidden}
+#app{position:relative;height:100vh;height:100dvh;max-width:1400px;margin:0 auto;display:flex;flex-direction:column;overflow:hidden;background:var(--scene);transition:background .5s}
+#app{--scene:radial-gradient(circle at 80% 18%,#fff1c2 0 34px,#fff1c200 36px),linear-gradient(180deg,#f5b26c 0%,#e07a52 45%,#8a3a3a 72%,#5a2a1a 72%,#2a140b 100%)}
+#app[data-ph=god]{--scene:radial-gradient(ellipse at 50% -10%,#ffb04a88,#ffb04a00 60%),repeating-linear-gradient(90deg,#0000 0 9%,#3a0806 9% 10%,#c99a4b 10% 10.4%,#3a0806 10.4% 11.4%,#0000 11.4% 20%),linear-gradient(180deg,#7a1410 0%,#4a0c09 74%,#2a1408 74%,#120806 100%)}
+#app[data-ph=pick],#app[data-ph=throw]{--scene:radial-gradient(ellipse at 50% 0,#ffb04a66,#ffb04a00 55%),repeating-linear-gradient(0deg,#0000 0 22px,#0000001a 22px 24px),linear-gradient(180deg,#6b1410 0%,#4a0c09 60%,#7a4a24 60%,#4a2810 100%)}
+#app[data-ph=battle]{--scene:radial-gradient(circle at 85% 12%,#f3e3b0 0 26px,#f3e3b000 28px),linear-gradient(180deg,#1d1230 0%,#3d1a2e 55%,#2a170f 55%,#170c08 100%)}
+#app[data-ph=end]{--scene:repeating-conic-gradient(from 0deg at 50% 28%,#ffd36a22 0 6deg,#ffd36a00 6deg 18deg),radial-gradient(circle at 50% 28%,#c9302a,#3a0806 72%)}
+#app:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.75;background-image:radial-gradient(2px 2px at 20% 30%,#ffd36a,#ffd36a00),radial-gradient(1.5px 1.5px at 65% 70%,#ffb04a,#ffb04a00),radial-gradient(2px 2px at 85% 20%,#ffd36a,#ffd36a00),radial-gradient(1.5px 1.5px at 40% 85%,#ffd36a,#ffd36a00);background-size:320px 320px;animation:embers 14s linear infinite}
+@keyframes embers{to{background-position:0 -320px,0 -320px,0 -320px,0 -320px}}
+.quake{animation:quake .32s}@keyframes quake{25%{transform:translate(-5px,2px)}50%{transform:translate(4px,-3px)}75%{transform:translate(-3px,1px)}}
+.hud{position:relative;z-index:10;flex:none;display:flex;align-items:center;gap:8px;padding:10px 12px;background:linear-gradient(180deg,#000c,#0000)}
+#app[data-ph=title] .hud{display:none}
+.logo-s{font:900 20px/1 "Noto Serif TC",serif;color:#ffd36a;letter-spacing:.06em;text-shadow:0 2px 0 #7a1010;white-space:nowrap}
+.stats{flex:1;justify-content:flex-end;gap:6px}
+.chip{background:#000a;border:1.5px solid #e0a52699;padding:3px 10px;font-size:13px;color:#fff6e4}
+.ib{flex:none;width:40px;height:40px;border-radius:12px;border:2px solid #e0a526;background:linear-gradient(#7a1a12,#4a0c09);color:#fff;font-size:18px;cursor:pointer;box-shadow:0 3px 0 #2a0604}
+.ib:active{transform:translateY(2px);box-shadow:0 1px 0 #2a0604}
+@media(max-width:560px){.logo-s{display:none}.chip{font-size:12px;padding:2px 8px}}
+.stage{position:relative;z-index:1;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;background:none;border:0;border-radius:0;padding:6px 16px 36px;align-items:center;gap:14px;color:#fff6e4;scrollbar-width:thin;scrollbar-color:#c99a4b #0000}
+.stage>*{width:100%;max-width:880px;flex:none}
+.stage.enter>*{animation:enter .4s both}@keyframes enter{from{opacity:0;transform:translateY(14px)}}
+.stage h2{color:#ffe7a8;font:900 clamp(24px,4vw,34px)/1.15 "Noto Serif TC",serif;text-align:center;text-shadow:0 3px 0 #5a0a06,0 0 18px #b3201f99;margin:4px 0 0}
+.stage .hint{color:#f6dcc0;text-align:center;font-size:14px;margin:0}
+.stage>.note,.stage>.h3,.stage>p{color:#f6dcc0;text-align:center}.stage>.h3{color:#ffe7a8;font-size:22px}
+.tlbox,.hrow,.hi,.prep,.full,.fight,.dl,.drawer .panel{background:#fbf1dc;color:#2b1510;border:2px solid #c99a4b;border-radius:14px;box-shadow:0 5px 0 #0006,inset 0 0 0 3px #fbf1dc,inset 0 0 0 4px #e8cf9c}
+.fight,.dl{padding:14px}.hi{background:#fbf1dc}
+.btns{justify-content:center}
+button.b{font:900 16px "Noto Serif TC",serif;letter-spacing:.06em;min-height:48px;padding:8px 22px;border-radius:14px;border:2px solid #ffd36a;background:linear-gradient(#d63a2a,#a01b14);color:#fff6e4;text-shadow:0 1px 0 #5a0a06;box-shadow:0 5px 0 #5a0a06,0 8px 14px #0006;transition:transform .08s,box-shadow .08s,filter .15s}
+button.b:hover:not(:disabled){filter:brightness(1.12)}
+button.b:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 #5a0a06,0 2px 6px #0006}
+button.b.alt{background:linear-gradient(#6a3420,#3a1a10);border-color:#c99a4b;color:#ffe7a8;box-shadow:0 5px 0 #1a0a06,0 8px 14px #0006}
+button.b.gold{background:linear-gradient(#ffe08a,#e0a526);border-color:#fff3c4;color:#4a2a00;text-shadow:none;box-shadow:0 5px 0 #8a5a00,0 8px 14px #0006}
+button.b.sm{min-height:38px;padding:4px 12px;font-size:14px;box-shadow:0 3px 0 #5a0a06}
+button.b:disabled{filter:grayscale(.6)}
+.big-b{font-size:22px!important;min-height:60px!important;padding:10px 44px!important}
+.pulse{animation:pulse 1.6s ease-in-out infinite}@keyframes pulse{50%{transform:scale(1.06)}}
+/* title */
+.stage>.ttl{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:40px 0 10px}
+.logo{margin:0;font:900 clamp(56px,13vw,112px)/1 "Noto Serif TC",serif;color:#ffe08a;letter-spacing:.08em;text-shadow:0 4px 0 #b3201f,0 8px 0 #5a0a06,0 0 40px #ffb04a99;animation:logo .9s both}
+@keyframes logo{from{opacity:0;transform:scale(1.5)}}
+.tag{margin:0;color:#fff3dd;font-size:17px;letter-spacing:.3em;text-shadow:0 2px 4px #0008}
+.ttl-scene{display:flex;align-items:flex-end;justify-content:center;gap:4px;margin:6px 0 14px}
+.ttl-scene .tspr{width:min(44vw,250px);height:auto}.ttl-scene .gp{width:min(15vw,84px);height:auto;margin-bottom:4px}
+.ver{margin:0;font-size:13px;color:#f6dcc0;opacity:.8}
+.lanterns{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-around;pointer-events:none;border-top:2px solid #3a0806}
+.lanterns span{font-size:30px;transform-origin:50% 0;animation:sway 3s ease-in-out infinite;animation-delay:calc(var(--i)*-.45s)}@keyframes sway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+/* home */
+.hero{background:none;border-radius:0;min-height:210px;padding-top:56px}.hero h2{left:0;right:0;top:4px}
+/* gods as shrines */
+.gcard{background:linear-gradient(#7a1a12,#4a0c09)!important;border:3px solid #e0a526!important;color:#fff3dd!important;border-radius:18px 18px 10px 10px!important;box-shadow:0 6px 0 #2a0604,0 12px 22px #0009}
+.gcard .gp{background:radial-gradient(circle,#ffd36a66,#ffd36a00 70%);border-radius:50%}
+.gcard .ty,.gcard .ef{color:#f6dcc0}.gcard .sv{background:#0005;color:#fff3dd}
+button.gcard:hover,button.gcard:focus-visible{transform:translateY(-6px);box-shadow:0 0 0 3px #ffd36a,0 0 26px #ffd36a,0 14px 22px #0009}
+/* 籤筒 */
+.tong{display:flex;flex-direction:column;align-items:center;margin-top:8px}
+.sticks{position:relative;z-index:1;display:flex;justify-content:center;align-items:flex-end;gap:clamp(6px,2vw,18px);margin-bottom:-66px}
+.stick{position:relative;width:clamp(100px,28vw,140px);display:flex;flex-direction:column;align-items:center;gap:6px;padding:0 8px 80px;border:0;border-radius:12px 12px 6px 6px;cursor:pointer;font:inherit;color:#3b1d0a;background:linear-gradient(90deg,#b98a3e,#efd08a 35%,#f7e2a6 50%,#d9b46a 75%,#a87a34);box-shadow:inset 0 -2px 0 #0002,0 8px 16px #0007;transform-origin:50% 100%;transform:rotate(var(--rot,0deg));animation:rise .6s cubic-bezier(.2,1.4,.4,1) backwards;animation-delay:calc(var(--i)*130ms);transition:transform .15s,box-shadow .15s}
+.stick:nth-child(1){--rot:-4deg}.stick:nth-child(3){--rot:4deg}
+@keyframes rise{from{opacity:0;transform:translateY(160px) rotate(var(--rot,0deg))}}
+.stick:hover,.stick:focus-visible{transform:rotate(var(--rot,0deg)) translateY(-18px);box-shadow:0 0 0 3px #ffd36a,0 0 26px #ffd36a,0 12px 20px #0008;outline:none}
+.cap{align-self:stretch;margin:0 -8px;padding:6px 0 4px;border-radius:12px 12px 0 0;background:#b3201f;color:#ffe08a;font:900 15px "Noto Serif TC",serif;letter-spacing:.1em;text-align:center}
+.r-上上.stick{box-shadow:0 0 20px #ffd36acc,0 8px 16px #0007}.r-上上 .cap{background:linear-gradient(#ffe08a,#e0a526);color:#5a1208}.r-下下 .cap{background:#3a2a55;color:#d9c8ff}
+.sico{width:62px;height:62px;display:flex;align-items:center;justify-content:center;border-radius:50%;font-size:38px;line-height:1;margin-top:4px;background:radial-gradient(circle,color-mix(in srgb,var(--tc) 50%,#fff0),#fff0 70%)}
+.snm{writing-mode:vertical-rl;font:900 24px/1 "Noto Serif TC",serif;letter-spacing:.12em;color:#4a1a08}
+.stick .tyc{margin:0}.stick .svs{justify-content:center;margin-top:2px}.stick .sv{background:#fff7;font-size:12px;padding:1px 6px;white-space:normal;text-align:center}
+.stick .mg{margin:0;font-size:12px;color:#1d5a3e;text-align:center}
+.tsvg{position:relative;z-index:2;width:min(100%,430px);height:auto;filter:drop-shadow(0 10px 10px #0008);pointer-events:none}
+/* 供桌 */
+.table{position:relative;min-height:290px;padding:20px 20px 44px;border-radius:22px;background:repeating-linear-gradient(6deg,#0000 0 15px,#00000014 15px 17px),radial-gradient(ellipse at 50% 40%,#a8642f,#5a3014 70%,#3a1d0a);box-shadow:inset 0 0 0 6px #3a1d0a,inset 0 0 0 9px #c99a4b,0 12px 26px #000a}
+.table.can{cursor:pointer}.table.can:hover{box-shadow:inset 0 0 0 6px #3a1d0a,inset 0 0 0 9px #ffd36a,0 0 30px #ffd36a66,0 12px 26px #000a}
+.tap{position:absolute;bottom:12px;left:0;right:0;font-size:14px;color:#ffe7a8;animation:pulse 1.6s ease-in-out infinite}
+.jiao{height:130px;gap:44px}.jiao svg{width:150px;height:62px}
+.res{font-size:50px;color:#ffe08a;text-shadow:0 3px 0 #5a0a06,0 0 22px #b3201f}
+.picked{justify-content:center}
+/* battle + end */
+.arena{min-height:300px;border:3px solid #c99a4b;box-shadow:0 10px 24px #000a}
+.mt span{color:#f6dcc0}.mt b{color:#ffd36a;text-shadow:0 2px 0 #5a0a06}.dmgbox{justify-content:center}
+.big{color:#ffe08a;text-align:center;text-shadow:0 4px 0 #5a0a06,0 0 30px #ffb04a;animation:logo .8s both}
+.xpline{color:#8ff0b8;text-align:center}.lvup{color:#ffd36a;text-align:center}
+.fight .hint,.full .hint,.prep .hint,.tlbox .hint{color:var(--mute);text-align:left}
+@media(min-width:641px){.spr{width:58px;height:60px}.u{width:84px}.fspr{width:124px;height:124px}.boss .fspr{width:160px;height:160px}}
+/* drawer + fx */
+.drawer{position:absolute;z-index:30;top:0;right:0;bottom:0;width:min(340px,88vw);padding:60px 14px 14px;display:flex;flex-direction:column;gap:12px;overflow:auto;background:#1d0c08f2;border-left:3px solid #c99a4b;transform:translateX(105%);transition:transform .25s}
+.drawer.open{transform:none}.drawer .x{position:absolute;top:10px;right:12px}.drawer>.note{color:#e9c9a8}
+.fx{position:absolute;inset:0;z-index:40;pointer-events:none;overflow:hidden}
+.pt{position:absolute;font-style:normal;font-size:22px;line-height:1;animation:pt .95s ease-out forwards}
+@keyframes pt{from{transform:translate(-50%,-50%) scale(.4)}to{transform:translate(calc(var(--dx) - 50%),calc(var(--dy) - 50%)) rotate(var(--r)) scale(1);opacity:0}}
+@media(prefers-reduced-motion:reduce){#app:before,.stick,.stage.enter>*,.pulse,.tap,.lanterns span,.logo,.big{animation:none!important}}
 </style></head><body>
-<header><h1>擲筊守廟<small>試玩版</small></h1><div class="stats" id="stats"></div></header>
-<main><section class="stage" id="stage" aria-live="polite"></section>
-<aside class="side"><div class="panel"><h3>陣容</h3><div class="power" id="power"></div><div class="army" id="army"></div></div>
+<div id="app" data-ph="title">
+<div class="hud"><div class="logo-s">擲筊守廟</div><div class="stats" id="stats"></div><button class="ib" data-act="drawer" title="陣容與紀錄" aria-label="陣容與紀錄">📜</button><button class="ib" data-act="mute" id="mute" title="音效" aria-label="音效開關">🔊</button></div>
+<section class="stage" id="stage" aria-live="polite"></section>
+<aside class="drawer" id="drawer"><button class="ib x" data-act="drawer" aria-label="關閉">✕</button><div class="panel"><h3>陣容</h3><div class="power" id="power"></div><div class="army" id="army"></div></div>
 <div class="panel"><h3>紀錄</h3><ol class="log" id="log"></ol></div>
-<p class="note">只做核心循環的試玩，數值還沒平衡。</p></aside></main>
+<p class="note">只做核心循環的試玩，數值還沒平衡。</p></aside>
+<div class="fx" id="fx" aria-hidden="true"></div>
+</div>
 <script>
 {
 const POOL=[
@@ -232,11 +325,11 @@ const SP={atk10:'全陣容攻擊 +10%',hp15:'全陣容血量 +15%',rand:'每場�
 const $=id=>document.getElementById(id);
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const pct=x=>Math.round(x*100)+'%';
-let S;
+let S,LPH=null;
 function enemy(w){const boss=w===5||w===10;return{boss,name:boss?(w===10?'千年妖王':'山魈頭目'):rnd(['遊魂','小妖','狐精','水鬼','魍魎']),hp:Math.round((24+w*w*2.2+w*8)*(boss?1.8:1)*SM_()),atk:Math.round((4+w*2.6)*1.4*(boss?1.3:1)*SM_())}}
 const SM_=()=>STAGES[S.stage||0].m;
 function drawOne(){const x=Math.random();const r=x<.2?'上上':x<.8?'中':'下下';return rnd(POOL.filter(p=>p.r===r&&TL()>=(p.req||0)))}
-function offer(){S.offer=[drawOne(),drawOne(),drawOne()]}
+function offer(){S.offer=[drawOne(),drawOne(),drawOne()];snd('draw')}
 function perWave(){return S.god==='土地公'?(gs()>=3?4:3):2}
 const rcost=()=>S.god==='土地公'&&gs()>=2?5:10;
 function addLog(t){S.log.unshift(t);if(S.log.length>50)S.log.pop()}
@@ -299,36 +392,56 @@ const temple='<div class="col c-t'+(god.hp<=0?' broken':'')+(tg.includes('god')?
 const foe='<div class="foe'+(f.boss?' boss':'')+(run&&fb.hit?' fhit':'')+(run&&tg.length?' fatk':'')+(S.bstate==='won'?' gone':'')+'"><span class="fbob"><span class="fwrap">'+foeSvg(f)+'</span></span><b>'+f.name+(f.boss?' <span class="tier t-god">BOSS</span>':'')+'</b><span class="mini fm"><span style="width:'+(eh/f.hp*100)+'%"></span></span>'+(run&&fb.hit?'<i class="dmgf">-'+nf(fb.hit)+'</i>':'')+'</div>';
 return '<div class="arena">'+temple+col('b','後排')+col('f','前排')+foe+(run&&fb.skill?'<div class="banner">'+SKN[S.god]+'！</div>':'')+'</div>'}
 function jiao(f,cls){const flat=f==='flat';return '<svg class="'+cls+'" viewBox="0 0 120 50" aria-hidden="true"><path d="M6,40 Q60,-8 114,40 Q60,22 6,40Z" fill="'+(flat?'#ec6a4f':'#8e1712')+'" stroke="#3b0805" stroke-width="2"/>'+(flat?'<path d="M16,37 Q60,25 104,37" stroke="#ffd9c2" stroke-width="2" fill="none" opacity=".8"/>':'<path d="M24,29 Q60,5 96,29" stroke="#ff9a7a" stroke-width="3" fill="none" opacity=".55" stroke-linecap="round"/>')+'</svg>'}
+let AC=null,MUTE=false;try{MUTE=!!localStorage.getItem('jiao-mute')}catch(e){}
+function tone(f,t,d,type,v,f2){const o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v||.2,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.05)}
+function noise(t,d,fq,v){const b=AC.createBuffer(1,Math.ceil(AC.sampleRate*d),AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*(1-i/a.length);const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=fq;f.Q.value=3;g.gain.value=v||.5;s.connect(f).connect(g).connect(AC.destination);s.start(t)}
+const SFX={click:t=>tone(520,t,.06,'triangle',.12),
+draw:t=>{for(let i=0;i<6;i++)noise(t+i*.05,.04,1800+Math.random()*900,.35)},
+clack:t=>{noise(t+.55,.06,1100,.9);tone(380,t+.55,.08,'triangle',.25);noise(t+.68,.05,1400,.7);tone(460,t+.68,.07,'triangle',.2)},
+good:t=>[523,659,784].forEach((f,i)=>tone(f,t+i*.08,.25,'triangle',.18)),
+great:t=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,t+i*.07,.45,'triangle',.18)),
+laugh:t=>tone(400,t,.35,'sine',.18,720),
+bad:t=>tone(300,t,.5,'sawtooth',.1,110),
+hit:t=>{noise(t,.12,600,.6);tone(160,t,.12,'square',.08,60)},
+coin:t=>{tone(1320,t,.1,'square',.07);tone(1760,t+.08,.2,'square',.07)},
+gong:t=>{tone(110,t,1.8,'sine',.4);tone(220,t,1.2,'sine',.15);tone(331,t,.9,'sine',.08)},
+lose:t=>[392,330,262].forEach((f,i)=>tone(f,t+i*.18,.4,'triangle',.18))};
+function snd(k){if(MUTE)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();SFX[k](AC.currentTime)}catch(e){}}
+const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+function burst(sel,n,chars,spread){const el=document.querySelector(sel);if(!el||calm())return;const r=el.getBoundingClientRect(),a=$('app').getBoundingClientRect();for(let i=0;i<n;i++){const s=document.createElement('i'),ang=Math.random()*Math.PI*2,d=(spread||120)*(.4+Math.random()*.8);s.className='pt';s.textContent=rnd(chars);s.style.cssText='left:'+(r.left-a.left+r.width/2)+'px;top:'+(r.top-a.top+r.height/2)+'px;--dx:'+Math.cos(ang)*d+'px;--dy:'+(Math.sin(ang)*d-50)+'px;--r:'+(Math.random()*720-360)+'deg';$('fx').appendChild(s);setTimeout(()=>s.remove(),1000)}}
+function quake(){if(calm())return;const a=$('app');a.classList.remove('quake');void a.offsetWidth;a.classList.add('quake')}
+const TONG='<svg class="tsvg" viewBox="0 0 260 120" aria-hidden="true"><ellipse cx="130" cy="18" rx="120" ry="16" fill="#2a0e06"/><path d="M10 18 V104 Q130 128 250 104 V18 Q130 40 10 18Z" fill="#a8321f"/><path d="M10 18 V104 Q40 112 60 114 V30 Q30 26 10 18Z" fill="#0002"/><path d="M10 30 Q130 52 250 30 V40 Q130 62 10 40Z" fill="#e0a526"/><path d="M10 90 Q130 112 250 90 V98 Q130 120 10 98Z" fill="#e0a526"/><circle cx="130" cy="70" r="17" fill="#e0a526"/><text x="130" y="78" text-anchor="middle" font-size="21" font-weight="900" fill="#7a1010" font-family="Noto Serif TC,serif">籤</text></svg>';
 const blessBtn=()=>S.bless?'<span class="tier t-gold">加持筊生效中</span>':'<button class="b gold" data-act="bless"'+(S.gold<15?' disabled':'')+'>加持筊（15 香油錢）</button>';
 const V={
+title:()=>'<div class="ttl"><div class="lanterns">'+[0,1,2,3,4,5,6].map(i=>'<span style="--i:'+i+'">🏮</span>').join('')+'</div><h1 class="logo">擲筊守廟</h1><p class="tag">擲出聖筊・守住廟門</p><div class="ttl-scene">'+GODS.slice(0,2).map(g=>godSvg(g.n)).join('')+templeSvg()+GODS.slice(2).map(g=>godSvg(g.n)).join('')+'</div><button class="b gold big-b pulse" data-act="home">開始遊戲</button><p class="ver">試玩版</p></div>',
 home:()=>{const pr=S.packRes?'<div class="cards">'+S.packRes.map(x=>'<div class="qian gcard">'+godSvg(x.g.n)+'<div class="nm">'+x.g.n+'</div><div class="ef">'+x.t+'</div></div>').join('')+'</div>':'';
 return '<div class="hero"><h2>廟埕</h2><span class="lan" style="left:30%">🏮</span><span class="lan" style="right:30%;animation-delay:-1.2s">🏮</span>'+GODS.slice(0,2).map(g=>godSvg(g.n)).join('')+templeSvg()+GODS.slice(2).map(g=>godSvg(g.n)).join('')+'</div><div class="tlbox"><div class="side-l"><span><b>廟埕 Lv'+TL()+'</b>'+(TL()<MAXTL?'・下一級：'+perkTxt(TL()+1):'・已滿級')+'</span><span>'+(TL()<MAXTL?META.xp+' / '+XPN(TL()):'MAX')+'</span></div><div class="bar thin"><div style="width:'+(TL()<MAXTL?META.xp/XPN(TL())*100:100)+'%;background:var(--jade)"></div></div></div><div class="btns">'+STAGES.map((st,i)=>'<button class="b'+(i?' alt':'')+'" data-act="start" data-i="'+i+'"'+(TL()<st.req?' disabled':'')+'>'+st.n+(TL()<st.req?'（Lv'+st.req+' 解鎖）':i?'（敵人 ×1.5、香火 ×1.5）':'')+'</button>').join('')+'<button class="b gold" data-act="pack"'+(META.inc<20?' disabled':'')+'>開神明包（20 香火）</button></div>'+pr+'<div class="hub">'+GODS.map((g,i)=>{const s=gst(g.n),h=META.sh[g.n]||0,need=NEED[s];return '<div class="hrow"><div class="hg">'+godSvg(g.n)+'<div><b>'+g.n+'</b> <span class="stars">'+stars(s)+'</span><span class="svs"><span class="sv">⚔️ '+fmt(g.a*SM[s])+'</span><span class="sv">❤️ '+fmt(g.h*SM[s])+'</span>'+(need?'<span class="sv">升階後 ⚔️ '+fmt(g.a*SM[s+1])+' ❤️ '+fmt(g.h*SM[s+1])+'</span>':'')+'</span><div class="ty">🔥 '+g.sk[s-1]+'</div>'+'</div></div><div class="hb">'+(need?'<div class="bar"><div style="width:'+Math.min(100,h/need*100)+'%;background:var(--gold)"></div></div><span class="cnt">'+h+' / '+need+'</span>':'<span class="cnt">已滿階</span>')+'</div><div class="btns">'+(need?'<button class="b sm" data-act="up" data-i="'+i+'"'+(h<need?' disabled':'')+'>升階</button><button class="b alt sm" data-act="buy" data-i="'+i+'"'+(META.inc<5?' disabled':'')+'>買碎片（5）</button>':'')+'</div></div>'}).join('')+'</div><h3 class="h3">戰績</h3><p class="hint">最高守住 '+META.best+' 波・最高單局輸出 '+nf(META.bestDmg)+'</p>'+(META.hist.length?'<div class="hist">'+META.hist.map(h=>{const d=new Date(h.t);return '<div class="hi"><span>'+(d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+'</span><span>'+h.g+stars(h.s)+'</span><span>'+(h.win?'破關':'守住 '+h.w+' 波')+'</span><span class="dv">輸出 '+nf(h.d)+'</span></div>'}).join('')+'</div>':'<p class="note">還沒有戰績，打完一局就會記錄在這裡。</p>')+det('help','❓ 怎麼玩？','<p class="note">打完一局帶回香火，在這裡開神明包、湊碎片、幫神明升階，準備好再出發。升階會提高神明本身的攻擊和血量（二階 ×1.3、三階 ×1.7），也會強化祂的規則。</p><p class="note">只有過關才拿得到廟埕經驗（第一關 +100、第二關 +200）。打不過時，靠香火升階神明再來。每升一級廟的血量 +10%。</p><p class="note">神明包一次 3 張，每張給該神明 3 個碎片，四位神明機率各 25%。已滿階的神明改給 6 香火。也可以用 5 香火直接買 1 個指定神明的碎片。</p>')+'<p class="note">'+({local:'進度存在這個瀏覽器裡。',syncing:'正在讀取雲端存檔…',ok:'已存到你的帳號，換裝置打開也會在。',fail:'雲端存檔暫時連不上，進度先存在這個瀏覽器裡。'})[cloud]+'</p><div class="btns"><button class="b alt sm" data-act="reset">'+(S.confirmReset?'再按一次，確定重置':'重置廟埕進度')+'</button></div>'},
 god:()=>'<h2>選一位神明開局</h2><p class="hint">神明坐鎮在廟裡當主塔：每回合出手，每 3 回合發動一次神威，還會改變一條規則。廟被攻破就輸了。</p><div class="gods">'+GODS.map((g,i)=>{const s=gst(g.n);return '<button class="qian gcard" data-act="god" data-i="'+i+'">'+godSvg(g.n)+'<div class="nm">'+g.n+' <span class="stars">'+stars(s)+'</span></div><span class="svs"><span class="sv">⚔️ '+fmt(g.a*SM[s])+'</span><span class="sv">❤️ '+fmt(g.h*SM[s])+'</span></span><div class="ef">📜 '+g.d[s-1]+'</div><div class="ef">🔥 神威：'+g.sk[s-1]+'</div></button>'}).join('')+'</div>',
-pick:()=>'<h2>第 '+S.wave+' 波・選籤 '+(S.picks+1)+' / '+perWave()+'</h2><p class="hint">'+(S.pity?'怨氣已滿！這次選的籤直接成為神籤，不用擲筊。':'三支籤選一支，然後擲筊決定它有多好。目前兵將 '+S.army.length+' / '+cap()+'。')+'</p><div class="cards">'+S.offer.map((p,i)=>'<button class="qian r-'+p.r+'" data-act="pick" data-i="'+i+'" style="--i:'+i+'"><span class="rar">'+p.r+'籤</span><span class="tyc" style="--tc:'+TC[p.t]+'">'+TN[p.t]+'</span>'+art(p)+'<div class="nm">'+p.n+'</div>'+effH(p)+''+(()=>{const n=S.army.filter(u=>u.n===p.n).length;return n?'<div class="mg">場上已有 '+n+' 支，可以合成</div>':''})()+'</button>').join('')+'</div><div class="btns"><button class="b alt" data-act="reroll"'+(S.gold<rcost()?' disabled':'')+'>重抽三支（'+rcost()+'）</button><button class="b alt" data-act="ward"'+(S.gold<20?' disabled':'')+'>買免陰筊（20）</button></div>',
+pick:()=>'<h2>第 '+S.wave+' 波・抽籤 '+(S.picks+1)+' / '+perWave()+'</h2><p class="hint">'+(S.pity?'怨氣已滿！這次選的籤直接成為神籤，不用擲筊':'挑一支籤，再擲筊決定它的品質・兵將 '+S.army.length+' / '+cap())+'</p><div class="tong"><div class="sticks">'+S.offer.map((p,i)=>{const n=S.army.filter(u=>u.n===p.n).length;return '<button class="stick r-'+p.r+'" data-act="pick" data-i="'+i+'" style="--i:'+i+';--tc:'+TC[p.t]+'"><span class="cap">'+p.r+'籤</span><span class="sico">'+ico(p.n)+'</span><span class="snm">'+p.n+'</span><span class="tyc">'+TN[p.t]+'</span>'+effH(p)+(n?'<span class="mg">已有 '+n+' 支・可合成</span>':'')+'</button>'}).join('')+'</div>'+TONG+'</div><div class="btns"><button class="b alt" data-act="reroll"'+(S.gold<rcost()?' disabled':'')+'>🔄 重抽（🪙'+rcost()+'）</button><button class="b alt" data-act="ward"'+(S.gold<20?' disabled':'')+'>🛡️ 免陰筊（🪙20）</button></div>',
 throw:()=>{const c=S.cur,o=odds(),r=S.lastRes;const f=r==='聖'?['flat','round']:r==='笑'?['flat','flat']:r==='陰'?['round','round']:['round','flat'];let b;
 if(S.tstate==='ready')b='<button class="b" data-act="throw">擲筊</button>'+blessBtn();
 else if(S.tstate==='streak')b='<button class="b alt" data-act="keep">收手，拿'+TIERS[c.tier].l+'</button><button class="b" data-act="throw">再擲，拚'+(S.streak>=2?'神籤':'金籤')+'</button>'+blessBtn();
 else if(S.tstate==='full'){const o=S.overflow,ex=S.army.filter(u=>u.n===o.n&&(u.lv||1)===1);b='<div class="full"><p><b>兵將已滿（'+S.army.length+' / '+cap()+'）</b>，新的「'+o.n+'・'+TIERS[o.tier].l+'」要怎麼處理？</p><div class="btns">'+ex.map(u=>'<button class="b" data-act="mergeNew" data-k="'+u.id+'">合成到「'+u.n+'・'+lvt(u)+TIERS[u.tier].l+'」→ 二階</button>').join('')+'<button class="b alt" data-act="discard">放棄新籤（+'+sellV(o)+' 香油錢）</button></div><p class="hint">或移除場上一位兵將（退還香油錢），讓新籤上場：</p><div class="btns">'+S.army.map(u=>'<button class="b alt sm" data-act="swap" data-k="'+u.id+'">移除 '+u.n+((u.lv||1)>1?' '+LVN[u.lv]:'')+'（+'+sellV(u)+'）</button>').join('')+'</div></div>'}
 else b='<button class="b" data-act="next">繼續</button>';
-return '<h2>擲筊：'+c.n+'</h2><div class="picked">'+art(c,'sm')+'<span class="tier t-'+(S.tstate==='ready'?'norm':c.tier)+'">'+(S.tstate==='ready'?'待擲':TIERS[c.tier].l+' ×'+TIERS[c.tier].m)+'</span><span class="hint">'+(S.tstate==='ready'?'原始：'+eff(c):'目前：'+eff(c,mult(c)))+'</span></div><div class="table'+(S.anim?' toss':'')+'"><div class="jiao">'+jiao(f[0],'j1')+jiao(f[1],'j2')+'</div><div class="res">'+(r?r+'筊':'')+'</div><div class="res-sub">'+(S.sub||'')+'</div>'+(S.streak?'<div class="streak">'+[1,2,3].map(k=>'<i class="'+(k<=S.streak?'on':'')+'"></i>').join('')+'</div>':'')+'</div>'+(S.mergeNote?'<p class="mgnote">'+S.mergeNote+'</p>':'')+(S.tstate==='done'?'':'<div class="odds" title="這一擲的機率"><span class="o-s" style="flex:'+o.s+'">聖 '+pct(o.s)+'</span><span class="o-l" style="flex:'+o.l+'">笑 '+pct(o.l)+'</span><span class="o-y" style="flex:'+o.y+'">陰 '+pct(o.y)+'</span></div>'+(S.ward?'<p class="note">🛡️ 免陰筊 ×'+S.ward+'</p>':''))+det('ladder','📜 升級規則：怎麼擲出更好的籤？',ladder(S.cur))+'<div class="btns">'+b+'</div>'},
+return '<h2>擲筊：'+c.n+'</h2><div class="picked">'+art(c,'sm')+'<span class="tier t-'+(S.tstate==='ready'?'norm':c.tier)+'">'+(S.tstate==='ready'?'待擲':TIERS[c.tier].l+' ×'+TIERS[c.tier].m)+'</span><span class="hint">'+(S.tstate==='ready'?'原始：'+eff(c):'目前：'+eff(c,mult(c)))+'</span></div><div class="table'+(S.anim?' toss':'')+(S.tstate==='ready'||S.tstate==='streak'?' can" data-act="throw" title="點供桌擲筊':'')+'"><div class="jiao">'+jiao(f[0],'j1')+jiao(f[1],'j2')+'</div><div class="res">'+(r?r+'筊':'')+'</div><div class="res-sub">'+(S.sub||'')+'</div>'+(S.tstate==='ready'||S.tstate==='streak'?'<div class="tap">👆 點供桌擲筊</div>':'')+(S.streak?'<div class="streak">'+[1,2,3].map(k=>'<i class="'+(k<=S.streak?'on':'')+'"></i>').join('')+'</div>':'')+'</div>'+(S.mergeNote?'<p class="mgnote">'+S.mergeNote+'</p>':'')+(S.tstate==='done'?'':'<div class="odds" title="這一擲的機率"><span class="o-s" style="flex:'+o.s+'">聖 '+pct(o.s)+'</span><span class="o-l" style="flex:'+o.l+'">笑 '+pct(o.l)+'</span><span class="o-y" style="flex:'+o.y+'">陰 '+pct(o.y)+'</span></div>'+(S.ward?'<p class="note">🛡️ 免陰筊 ×'+S.ward+'</p>':''))+det('ladder','📜 升級規則：怎麼擲出更好的籤？',ladder(S.cur))+'<div class="btns">'+b+'</div>'},
 battle:()=>{const f=S.foe,us=units(),ph=us.reduce((a,u)=>a+Math.max(0,u.hp),0),pm=us.reduce((a,u)=>a+u.mh,0),eh=S.fb?S.fb.eh:f.hp,patk=Math.round(us.filter(u=>u.hp>0).reduce((a,u)=>a+u.atk,0));
 const b=S.bstate==='ready'?'<button class="b" data-act="fight">開始戰鬥</button>':S.bstate==='running'?'<button class="b" disabled>戰鬥中…</button>':'<button class="b" data-act="after">'+(S.bstate==='won'?(S.wave>=10?'看結算':'下一波'):'看結算')+'</button>';
-return '<h2>第 '+S.wave+' 波：'+f.name+(f.boss?' <span class="tier t-god">BOSS</span>':'')+'</h2><p class="hint">'+(S.bstate==='ready'?'點兵將切換前排／後排。敵人會先打前排，再打後排，兵將全倒才會攻擊廟；廟被攻破就輸了'+(f.boss?'；BOSS 每回合會攻擊兩次':'')+'。':'每回合所有還站著的兵將和廟都會出手，每 3 回合神明發動一次神威。')+'</p>'+troops()+(S.bstate==='ready'?prep():'')+'<div class="fight"><div><div class="side-l"><span>兵將＋廟總血量（攻 '+patk+'）</span><span>'+Math.ceil(ph)+' / '+pm+'</span></div><div class="bar"><div style="width:'+(ph/pm*100)+'%;background:var(--jade)"></div></div></div><div><div class="side-l"><span>'+f.name+'（攻 '+f.atk+'）'+(S.bstate==='running'&&S.fb&&S.fb.hit?' <span class="hit">-'+nf(S.fb.hit)+'</span>':'')+'</span><span>'+nf(eh)+' / '+f.hp+'</span></div><div class="bar"><div style="width:'+(eh/f.hp*100)+'%;background:var(--red)"></div></div></div><p class="hint">'+(S.fb?S.fb.line:'按下開始，戰鬥自動進行。')+'</p>'+(S.bstate==='won'?'<p><b>勝利！</b>香油錢 +'+S.inc+'</p>':S.bstate==='lost'?'<p><b>守不住了……</b></p>':'')+'</div><div class="dmgbox"><div class="mt"><span>本場輸出</span><b>'+nf(S.bdT||0)+'</b></div><div class="mt"><span>本局累積</span><b>'+nf(S.rdT)+'</b></div></div>'+dmgList(8)+'<div class="btns">'+b+'</div>'},
+return '<h2>第 '+S.wave+' 波：'+f.name+(f.boss?' <span class="tier t-god">BOSS</span>':'')+'</h2><p class="hint">'+(S.bstate==='ready'?'點兵將切換前排／後排・敵人先打前排，全倒才打廟'+(f.boss?'・BOSS 每回合攻擊兩次':''):'每 3 回合神明發動一次神威')+'</p>'+troops()+'<div class="btns">'+b+'</div><div class="fight"><div><div class="side-l"><span>兵將＋廟總血量（攻 '+patk+'）</span><span>'+Math.ceil(ph)+' / '+pm+'</span></div><div class="bar"><div style="width:'+(ph/pm*100)+'%;background:var(--jade)"></div></div></div><div><div class="side-l"><span>'+f.name+'（攻 '+f.atk+'）'+(S.bstate==='running'&&S.fb&&S.fb.hit?' <span class="hit">-'+nf(S.fb.hit)+'</span>':'')+'</span><span>'+nf(eh)+' / '+f.hp+'</span></div><div class="bar"><div style="width:'+(eh/f.hp*100)+'%;background:var(--red)"></div></div></div><p class="hint">'+(S.fb?S.fb.line:'按下開始，戰鬥自動進行。')+'</p>'+(S.bstate==='won'?'<p><b>勝利！</b>香油錢 +'+S.inc+'</p>':S.bstate==='lost'?'<p><b>守不住了……</b></p>':'')+'</div><div class="dmgbox"><div class="mt"><span>本場輸出</span><b>'+nf(S.bdT||0)+'</b></div><div class="mt"><span>本局累積</span><b>'+nf(S.rdT)+'</b></div></div>'+(S.bstate==='ready'?prep():'')+(S.rdT?det('dmg','📊 傷害統計',dmgList(8)):'')},
 end:()=>'<h2>'+STAGES[S.stage].n+'：'+(S.victory?'十波全守住了！':'這一局結束')+'</h2><div class="big">香火 +'+S.incense+'</div><p>守住 '+S.cleared+' 波・陣容 '+S.army.length+' 支籤・最高紀錄 '+META.best+' 波</p><div class="dmgbox"><div class="mt"><span>本局總輸出</span><b>'+nf(S.rdT)+'</b>'+(S.newDmg?'<span class="tier t-god">新紀錄！</span>':'')+'</div><div class="mt"><span>最高單局輸出</span><b>'+nf(META.bestDmg)+'</b></div></div>'+dmgList(8)+''+(S.victory?'<p class="xpline">'+(S.xpGain?'廟埕經驗 +'+S.xpGain:'廟埕已滿級')+'</p>'+S.lvUps.map(l=>'<p class="lvup">廟埕升到 Lv'+l+'！'+perkTxt(l)+'</p>').join(''):'<p class="hint">沒有過關，所以沒有廟埕經驗。但香火已經存入廟埕，可以拿去開神明包、幫神明升階，變強再來挑戰。</p>')+'<div class="btns"><button class="b" data-act="home">回廟埕升級</button><button class="b alt" data-act="again">直接再來一局</button></div>'};
 function render(){
-const st=[];if(S.god)st.push('<span class="chip">'+S.god+'</span>');
-if(['home','end'].includes(S.phase))st.push('<span class="chip">廟埕 <b>Lv'+TL()+'</b></span><span class="chip">香火 <b>'+META.inc+'</b></span>');
+const st=[];if(S.god)st.push('<span class="chip">🏯 '+S.god+'</span>');
+if(['home','end'].includes(S.phase))st.push('<span class="chip">🏮 廟埕 <b>Lv'+TL()+'</b></span><span class="chip">🪔 香火 <b>'+META.inc+'</b></span>');
 if(!['home','end','god'].includes(S.phase)&&S.stage)st.push('<span class="chip">'+STAGES[S.stage].n+'</span>');
-if(!['god','end','home'].includes(S.phase))st.push('<span class="chip">第 <b>'+S.wave+'</b> / 10 波'+(S.foe&&S.foe.boss?'・BOSS':'')+'</span>');
-if(!['god','end','home'].includes(S.phase))st.push('<span class="chip">香油錢 <b>'+S.gold+'</b></span><span class="chip">怨氣<span class="meter">'+[1,2,3].map(k=>'<i class="'+(k<=S.grudge?'on':'')+'"></i>').join('')+'</span></span>');
-if(S.ward)st.push('<span class="chip">免陰筊 <b>'+S.ward+'</b></span>');
+if(!['god','end','home'].includes(S.phase))st.push('<span class="chip">⚔️ 第 <b>'+S.wave+'</b> / 10 波'+(S.foe&&S.foe.boss?'・BOSS':'')+'</span>');
+if(!['god','end','home'].includes(S.phase))st.push('<span class="chip">🪙 <b>'+S.gold+'</b></span><span class="chip">怨氣<span class="meter">'+[1,2,3].map(k=>'<i class="'+(k<=S.grudge?'on':'')+'"></i>').join('')+'</span></span>');
+if(S.ward)st.push('<span class="chip">🛡️ <b>'+S.ward+'</b></span>');
 $('stats').innerHTML=st.join('');
 const p=power(false),rand=S.army.some(u=>u.sp==='rand');
 $('power').innerHTML='<span>攻擊 <b>'+(rand?'~':'')+p.atk+'</b></span><span>血量 <b>'+p.hp+'</b></span><span>收入 <b>+'+income()+'</b></span>';
 $('army').innerHTML=(G()?'<span class="unit t-gold">'+S.god+stars(gs())+' 攻'+fmt(G().a*SM[gs()])+' 血'+fmt(G().h*SM[gs()])+'</span>':'<span class="unit t-norm">廟口守衛（基本）</span>')+S.army.map(u=>'<span class="unit t-'+u.tier+'" title="'+eff(u,mult(u))+'">'+ico(u.n)+' '+u.n+'・'+lvt(u)+TIERS[u.tier].l+' '+short(u)+'</span>').join('');
 $('log').innerHTML=S.log.length?S.log.map(t=>'<li>'+t+'</li>').join(''):'<li>還沒有紀錄</li>';
-$('stage').innerHTML=V[S.phase]();S.anim=false;S.flash=null}
-function doThrow(){let r=toss(),ward=false;if(r==='陰'&&S.ward>0){S.ward--;ward=true;r=toss()}
+const sg=$('stage');$('app').dataset.ph=S.phase;sg.innerHTML=V[S.phase]();if(S.phase!==LPH){LPH=S.phase;sg.scrollTop=0;sg.classList.add('enter');setTimeout(()=>sg.classList.remove('enter'),420)}S.anim=false;S.flash=null}
+function doThrow(){snd('clack');let r=toss(),ward=false;if(r==='陰'&&S.ward>0){S.ward--;ward=true;r=toss()}
 S.bless=false;S.lastRes=r;S.anim=true;const c=S.cur;let sub;
 if(S.streak===0){
 if(r==='聖'){c.tier='norm';S.streak=1;S.tstate='streak';sub='一平一凸，神明同意。要收手，還是再擲拚金籤？'}
@@ -339,7 +452,7 @@ if(r==='聖'){S.streak++;if(S.streak>=3){c.tier='god';sub='連三聖筊！升級
 else if(r==='笑'){sub='神明笑而不答，維持現狀，可以再擲'}
 else if(S.god==='媽祖'&&gs()>=2){c.tier='norm';sub='陰筊，升級歸零，但媽祖庇佑沒有減弱';finish()}
 else{c.tier='weak';S.grudge++;sub='貪心了……陰筊，升級全沒了，籤還被減弱（怨氣 +1）';finish()}}
-S.sub=(ward?'免陰筊生效，重擲一次。':'')+sub;render()}
+S.sub=(ward?'免陰筊生效，重擲一次。':'')+sub;render();const tr=S.cur.tier;setTimeout(()=>{snd(r==='聖'?(tr==='god'?'great':'good'):r==='笑'?'laugh':'bad');if(r==='聖')burst('.table',tr==='god'?40:tr==='gold'?22:12,tr==='god'?['✨','🌟','🪙','🎆']:['✨','⭐'],tr==='god'?240:140)},680)}
 function fight(){S.bstate='running';const p=power(true),f=S.foe,us=mkUnits(p),god=us.find(u=>u.k==='god'),gi=gs()-1;
 let eh=f.hp,round=0;S.bd={};S.bdT=0;S.fb={us,eh,line:'開戰！',rh:{},hitk:null,hit:0,round:0,skill:false};render();
 const add=(k,d)=>{S.fb.rh[k]=(S.fb.rh[k]||0)+d;S.bd[k]=(S.bd[k]||0)+d;S.rd[k]=(S.rd[k]||0)+d};
@@ -356,19 +469,19 @@ line+='，'+f.name+'攻擊'+names.join('、')+' 各 '+f.atk;
 const dead=alive.filter(u=>u.hp<=0);S.fb.nd=dead.map(u=>u.k);if(dead.length)line+='，'+dead.map(u=>u.k==='god'?'廟被攻破了':lab2(u.k)+'倒下').join('、')}
 S.fb.eh=eh;S.fb.line=line;
 if(eh<=0||god.hp<=0||round>=30){if(eh<=0){S.bstate='won';S.inc=10+S.wave*2+income();S.gold+=S.inc;addLog('第 '+S.wave+' 波擊退'+f.name+'，香油錢 +'+S.inc)}else{S.bstate='lost';addLog('第 '+S.wave+' 波，廟被'+f.name+'攻破')}}
-render();if(S.bstate==='running')setTimeout(step,480)};setTimeout(step,450)}
+render();snd('hit');if(S.fb.skill)burst('.c-t',14,['✨','🌟'],120);if(S.fb.tg.includes('god')||f.boss&&S.fb.tg.length)quake();if(S.bstate==='won'){snd('gong');burst('.foe',22,['🪙','✨'],160)}else if(S.bstate==='lost'){snd('lose');quake()}if(S.bstate==='running')setTimeout(step,480)};setTimeout(step,450)}
 function endRun(victory){S.victory=victory;S.cleared=victory?10:S.wave-1;S.incense=Math.round((S.cleared*10+(victory?50:0))*SM_());S.xpGain=0;S.lvUps=[];if(victory&&TL()<MAXTL){S.xpGain=STAGES[S.stage].xp;META.xp+=S.xpGain;while(TL()<MAXTL&&META.xp>=XPN(TL())){META.xp-=XPN(TL());META.tl=TL()+1;S.lvUps.push(TL());addLog('廟埕升到 Lv'+TL()+'：'+perkTxt(TL()))}}META.inc+=S.incense;META.best=Math.max(META.best,S.cleared);S.newDmg=S.rdT>META.bestDmg&&S.rdT>0;if(S.newDmg)META.bestDmg=Math.round(S.rdT);
-META.hist.unshift({g:S.god,s:gs(),w:S.cleared,d:Math.round(S.rdT),win:victory,t:Date.now()});META.hist=META.hist.slice(0,10);save();S.phase='end';render()}
+META.hist.unshift({g:S.god,s:gs(),w:S.cleared,d:Math.round(S.rdT),win:victory,t:Date.now()});META.hist=META.hist.slice(0,10);save();S.phase='end';render();if(victory){snd('gong');setTimeout(()=>burst('.big',36,['🎉','🪙','✨','🧧'],220),200)}}
 function startPick(){S.picks=0;S.foe=enemy(S.wave);S.fb=null;offer();S.phase='pick'}
 const ACT={
 god:i=>{S.god=GODS[i].n;addLog('開局神明：'+S.god);startPick();render()},
 pick:i=>{S.cur={...S.offer[i],tier:'norm'};S.mergeNote='';S.streak=0;S.lastRes=null;S.phase='throw';
-if(S.pity){S.pity=false;S.cur.tier='god';S.sub='怨氣化為神助，直接成為神籤！';finish()}else{S.tstate='ready';S.sub='把筊杯擲出去吧'}render()},
+if(S.pity){S.pity=false;S.cur.tier='god';S.sub='怨氣化為神助，直接成為神籤！';finish()}else{S.tstate='ready';S.sub='把筊杯擲出去吧'}render();if(S.cur.tier==='god'){snd('great');burst('.table',40,['✨','🌟','🎆'],240)}},
 reroll:()=>{const c=rcost();if(S.gold<c)return;S.gold-=c;offer();render()},
 ward:()=>{if(S.gold<20)return;S.gold-=20;S.ward++;addLog('買了一張免陰筊');render()},
 bless:()=>{if(S.bless||S.gold<15)return;S.gold-=15;S.bless=true;render()},
 throw:doThrow,
-keep:()=>{S.sub='見好就收，拿下'+TIERS[S.cur.tier].l;finish();render()},
+keep:()=>{S.sub='見好就收，拿下'+TIERS[S.cur.tier].l;finish();render();snd('coin')},
 next:()=>{if(S.tstate==='full')return;S.picks++;if(S.picks>=perWave()){S.phase='battle';S.bstate='ready'}else{offer();S.phase='pick'}render()},
 fight:fight,
 after:()=>{if(S.bstate==='won'){if(S.wave>=10)endRun(true);else{S.wave++;startPick();render()}}else endRun(false)},
@@ -380,15 +493,18 @@ mergeArmy:(i,k)=>{if(S.bstate!=='ready')return;const [a,b]=String(k).split(',').
 sellArmy:(i,k)=>{if(S.bstate!=='ready')return;const u=byId(k);if(u){sell(u);render()}},
 pos:(i,k)=>{if(S.phase!=='battle'||S.bstate!=='ready'||k==='god')return;{const u=byId(k);if(u)u.pos=u.pos==='f'?'b':'f'}render()},
 home:()=>goHome(),
+drawer:()=>$('drawer').classList.toggle('open'),
+mute:()=>{MUTE=!MUTE;try{localStorage.setItem('jiao-mute',MUTE?'1':'')}catch(e){}$('mute').textContent=MUTE?'🔇':'🔊'},
 start:i=>newRun(i||0),
-pack:()=>{if(META.inc<20)return;META.inc-=20;S.confirmReset=false;S.packRes=[0,1,2].map(()=>{const g=rnd(GODS);if(gst(g.n)>=3){META.inc+=6;return{g,t:'已滿階ß → 香火 +6'}}META.sh[g.n]=(META.sh[g.n]||0)+3;return{g,t:'碎片 +3'}});save();addLog('開神明包：'+S.packRes.map(x=>x.g.n).join('、'));render()},
+pack:()=>{if(META.inc<20)return;META.inc-=20;S.confirmReset=false;S.packRes=[0,1,2].map(()=>{const g=rnd(GODS);if(gst(g.n)>=3){META.inc+=6;return{g,t:'已滿階ß → 香火 +6'}}META.sh[g.n]=(META.sh[g.n]||0)+3;return{g,t:'碎片 +3'}});save();addLog('開神明包：'+S.packRes.map(x=>x.g.n).join('、'));render();snd('great');burst('.cards',20,['✨','⭐'],160)},
 buy:i=>{const g=GODS[i];if(META.inc<5||gst(g.n)>=3)return;META.inc-=5;META.sh[g.n]=(META.sh[g.n]||0)+1;save();render()},
-up:i=>{const g=GODS[i],s=gst(g.n),need=NEED[s];if(!need||(META.sh[g.n]||0)<need)return;META.sh[g.n]-=need;META.st[g.n]=s+1;save();addLog(g.n+'升到 '+(s+1)+' 階');render()},
+up:i=>{const g=GODS[i],s=gst(g.n),need=NEED[s];if(!need||(META.sh[g.n]||0)<need)return;META.sh[g.n]-=need;META.st[g.n]=s+1;save();addLog(g.n+'升到 '+(s+1)+' 階');render();snd('great')},
 reset:()=>{if(!S.confirmReset){S.confirmReset=true;render();return}META={v:2,inc:40,sh:{},st:{},hist:[],best:0,bestDmg:0,tl:1,xp:0};save();S.confirmReset=false;S.packRes=null;addLog('廟埕進度已重置');render()}};
 function goHome(){S={phase:'home',army:[],log:[],god:null,foe:null,wave:1,gold:0,grudge:0,ward:0,packRes:null,confirmReset:false};render()}
 $('stage').addEventListener('toggle',e=>{const d=e.target.dataset&&e.target.dataset.d;if(d)OPEN[d]=e.target.open},true);
-$('stage').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=ACT[b.dataset.act];if(a)a(+b.dataset.i,b.dataset.k)});
-goHome();
+$('app').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=ACT[b.dataset.act];if(!a)return;if(b.dataset.act!=='throw')snd('click');a(+b.dataset.i,b.dataset.k)});
+$('mute').textContent=MUTE?'🔇':'🔊';
+S={phase:'title',army:[],log:[],god:null,foe:null,wave:1,gold:0,grudge:0,ward:0};render();
 (async()=>{try{if(typeof window==='undefined'||!window.claude||!window.claude.use)return;const db=await window.claude.use('db'),user=await window.claude.use('user');if(!db||!user)return;const id=await user.id();if(!id)return;
 CDOC=db.doc('data/users/'+id+'/save');cloud='syncing';rs();const snap=await CDOC.get();const d=snap.exists?snap.data():null;
 if(d&&d.sh&&(d.at||0)>(META.at||0)){META=JSON.parse(JSON.stringify(d));norm();try{localStorage.setItem('jiao-meta',JSON.stringify(META))}catch(e){}cloud='ok'}else{push()}rs()}catch(e){cloud='fail';rs()}})();
