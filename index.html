@@ -310,6 +310,11 @@ button.gcard:hover,button.gcard:focus-visible{transform:translateY(-6px);box-sha
 .col.hov{background:#ffffff1f;outline:2px dashed #fff9;outline-offset:-2px;border-radius:12px}
 .ghost{position:absolute;z-index:50;pointer-events:none;transform:translate(-50%,-60%) scale(1.25);filter:drop-shadow(0 10px 8px #0009)}.ghost .spr{width:64px;height:66px}
 .bbot .b{position:relative}
+@media(max-width:560px){.ttl-scene .gp{width:12vw}.ttl-scene .tspr{width:38vw}}
+#app[data-ph=shrine],#app[data-ph=records]{--scene:linear-gradient(180deg,#f5b26c 0%,#e07a52 45%,#8a3a3a 72%,#5a2a1a 72%,#2a140b 100%)}
+#app[data-ph=battle]{--scene:linear-gradient(180deg,#1d1230 0%,#3d1a2e 55%,#2a170f 55%,#170c08 100%)}
+@media(max-width:420px){#app:is([data-ph=pick],[data-ph=throw],[data-ph=battle]) .stats .chip:first-child{display:none}}
+@media(max-width:640px) and (max-height:720px){.bfield .spr{width:36px;height:38px}.bfield .u{width:66px;font-size:10px}.bfield .u b{font-size:11px}.bfield .tspr{width:64px;height:55px}.bfield .plq{top:22px;font-size:7px}.bfield .tw .gp{top:28px;width:20px;height:20px;margin-left:-10px}.bfield .col{padding-top:16px;min-height:0}.bfield .cu{gap:14px 4px}.wv svg{width:26px;height:26px}.wavebox{padding:4px 8px}}
 /* lane battle */
 .cvwrap{position:relative;flex:1 1 auto;min-height:0;border-radius:16px;overflow:hidden;border:3px solid #c99a4b;box-shadow:0 10px 24px #000a}
 #cv{display:block;width:100%;height:100%}
@@ -555,7 +560,7 @@ B.pr=B.pr.filter(pr=>!pr.done);
 for(const f of B.fx)f.t+=dt;B.fx=B.fx.filter(f=>f.t<f.life);if(B.banner){B.banner.t+=dt;if(B.banner.t>1.4)B.banner=null}
 if(S.bstate==='running'&&!B.q.length&&!B.es.some(e=>!e.dead)){S.bstate='won';B.line='擊退所有妖怪！'}}
 function draw(){const cv=$('cv'),B=S.B;if(!cv||!B||!cv.width||!cv.clientWidth)return;const W=cv.clientWidth,H=cv.clientHeight,c=cv.getContext('2d');c.setTransform(cv.width/W,0,0,cv.height/H,0,0);
-const land=W>=H*.9,gy=land?H*.42:0,P=(x,l)=>land?[30+x/1060*(W-60),gy+16+l*(H-gy-44)]:[22+l*(W-44),H-16-(x<=TX?0:x<=BX?(x-TX)/(BX-TX)*U*1.9:x<=FX?U*1.9+(x-BX)/(FX-BX)*U*1.3:U*3.2+(x-FX)/(1060-FX)*(H-60-U*3.2))],U=land?Math.max(34,Math.min(100,H*.12)):Math.max(30,Math.min(76,W*.14)),SC=land?(W-60)/1060:(H-60)/1060;
+const land=W>=H*1.15&&W>=520,gy=land?H*.42:0,P=(x,l)=>land?[30+x/1060*(W-60),gy+16+l*(H-gy-44)]:[22+l*(W-44),H-16-(x<=TX?0:x<=BX?(x-TX)/(BX-TX)*U*1.9:x<=FX?U*1.9+(x-BX)/(FX-BX)*U*1.3:U*3.2+(x-FX)/(1060-FX)*(H-60-U*3.2))],U=land?Math.max(34,Math.min(100,H*.12)):Math.max(30,Math.min(76,W*.14)),SC=land?(W-60)/1060:(H-60)/1060;
 const bar=(x,y,w,f,col)=>{c.fillStyle='rgba(0,0,0,.55)';c.fillRect(x-w/2,y,w,5);c.fillStyle=col;c.fillRect(x-w/2,y,w*Math.max(0,Math.min(1,f)),5)},
 flash=(x,y,r,k)=>{if(k>0){c.fillStyle='rgba(255,255,255,'+Math.min(.7,k*3)+')';c.beginPath();c.arc(x,y,r,0,7);c.fill()}},
 txt=(s,x,y,sz,col,big)=>{c.font='900 '+Math.round(sz)+'px "Noto Serif TC",serif';c.textAlign='center';c.lineJoin='round';c.lineWidth=big?6:3;c.strokeStyle=big?'#7a1010':'rgba(0,0,0,.7)';c.strokeText(s,x,y);c.fillStyle=col;c.fillText(s,x,y)};
