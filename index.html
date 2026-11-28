@@ -341,7 +341,7 @@ button.gcard:hover,button.gcard:focus-visible{transform:translateY(-6px);box-sha
 @media(prefers-reduced-motion:reduce){#app:before,.stick,.stage.enter>*,.pulse,.tap,.lanterns span,.logo,.big{animation:none!important}}
 </style></head><body>
 <div id="app" data-ph="title">
-<div class="hud"><div class="logo-s">擲筊守廟</div><div class="stats" id="stats"></div><button class="ib" data-act="pause" id="pausebtn" title="暫停" aria-label="暫停">⏸</button><button class="ib" data-act="drawer" title="陣容與紀錄" aria-label="陣容與紀錄">📜</button><button class="ib" data-act="mute" id="mute" title="音效" aria-label="音效開關">🔊</button></div>
+<div class="hud"><div class="logo-s">擲筊守廟</div><div class="stats" id="stats"></div><button class="ib" data-act="pause" id="pausebtn" title="暫停" aria-label="暫停">⏸</button><button class="ib" data-act="drawer" title="陣容與紀錄" aria-label="陣容與紀錄">📜</button><button class="ib" data-act="modal" data-k="sound" id="mute" title="聲音" aria-label="聲音設定">🔊</button></div>
 <section class="stage" id="stage" aria-live="polite"></section>
 <aside class="drawer" id="drawer"><button class="ib x" data-act="drawer" aria-label="關閉">✕</button><div class="panel"><h3>陣容</h3><div class="power" id="power"></div><div class="army" id="army"></div></div>
 <div class="panel"><h3>紀錄</h3><ol class="log" id="log"></ol></div>
@@ -461,8 +461,8 @@ const wave='<div class="wavebox"><span class="wvt">來襲</span>'+Object.keys(cn
 return '<div class="arena">'+temple+col('b','後排・遠程')+col('f','前排・擋怪')+wave+'</div>'}
 function jiao(f,cls){const flat=f==='flat';return '<svg class="'+cls+'" viewBox="0 0 120 50" aria-hidden="true"><path d="M6,40 Q60,-8 114,40 Q60,22 6,40Z" fill="'+(flat?'#ec6a4f':'#8e1712')+'" stroke="#3b0805" stroke-width="2"/>'+(flat?'<path d="M16,37 Q60,25 104,37" stroke="#ffd9c2" stroke-width="2" fill="none" opacity=".8"/>':'<path d="M24,29 Q60,5 96,29" stroke="#ff9a7a" stroke-width="3" fill="none" opacity=".55" stroke-linecap="round"/>')+'</svg>'}
 let AC=null,MUTE=false;try{MUTE=!!localStorage.getItem('jiao-mute')}catch(e){}
-function tone(f,t,d,type,v,f2){const o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v||.2,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.05)}
-function noise(t,d,fq,v){const b=AC.createBuffer(1,Math.ceil(AC.sampleRate*d),AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*(1-i/a.length);const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=fq;f.Q.value=3;g.gain.value=v||.5;s.connect(f).connect(g).connect(AC.destination);s.start(t)}
+function tone(f,t,d,type,v,f2,dest){const o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v||.2,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(dest||AC.destination);o.start(t);o.stop(t+d+.05)}
+function noise(t,d,fq,v,dest){const b=AC.createBuffer(1,Math.ceil(AC.sampleRate*d),AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*(1-i/a.length);const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=fq;f.Q.value=3;g.gain.value=v||.5;s.connect(f).connect(g).connect(dest||AC.destination);s.start(t)}
 const SFX={click:t=>tone(520,t,.06,'triangle',.12),
 draw:t=>{for(let i=0;i<6;i++)noise(t+i*.05,.04,1800+Math.random()*900,.35)},
 clack:t=>{noise(t+.55,.06,1100,.9);tone(380,t+.55,.08,'triangle',.25);noise(t+.68,.05,1400,.7);tone(460,t+.68,.07,'triangle',.2)},
@@ -474,7 +474,38 @@ hit:t=>{noise(t,.12,600,.6);tone(160,t,.12,'square',.08,60)},
 coin:t=>{tone(1320,t,.1,'square',.07);tone(1760,t+.08,.2,'square',.07)},
 gong:t=>{tone(110,t,1.8,'sine',.4);tone(220,t,1.2,'sine',.15);tone(331,t,.9,'sine',.08)},
 lose:t=>[392,330,262].forEach((f,i)=>tone(f,t+i*.18,.4,'triangle',.18))};
-function snd(k){if(MUTE)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();SFX[k](AC.currentTime)}catch(e){}}
+function ensureAC(){AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended'&&!document.hidden)AC.resume();return AC}
+function snd(k){if(MUTE)return;try{ensureAC();SFX[k](AC.currentTime)}catch(e){}}
+/* 背景音樂：五聲音階即時生成，古箏・笛・木魚・堂鼓 */
+let BGM=true;try{BGM=localStorage.getItem('jiao-bgm')!=='0'}catch(e){}
+const MU={on:false,next:0,step:0,mood:'calm',bus:null,timer:null,deg:7,flute:false},PENT=[0,2,4,7,9];
+const pf=(d,oct)=>{const o=Math.floor(d/5),i=((d%5)+5)%5;return 146.83*Math.pow(2,oct+o+PENT[i]/12)};
+function zheng(t,f,v){const o=AC.createOscillator(),o2=AC.createOscillator(),g2=AC.createGain(),lp=AC.createBiquadFilter(),g=AC.createGain();o.type='triangle';o2.type='sine';o.frequency.setValueAtTime(f*1.012,t);o.frequency.exponentialRampToValueAtTime(f,t+.07);o2.frequency.value=f*2;g2.gain.value=.3;
+lp.type='lowpass';lp.frequency.setValueAtTime(Math.min(9000,f*9),t);lp.frequency.exponentialRampToValueAtTime(f*2,t+1.2);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.006);g.gain.exponentialRampToValueAtTime(.001,t+1.8);
+o.connect(lp);o2.connect(g2).connect(lp);lp.connect(g).connect(MU.bus);o.start(t);o2.start(t);o.stop(t+1.9);o2.stop(t+1.9)}
+function flute(t,f,d,v){const o=AC.createOscillator(),o2=AC.createOscillator(),h=AC.createGain(),l=AC.createOscillator(),lg=AC.createGain(),g=AC.createGain();o.frequency.value=f;o2.frequency.value=f*2;h.gain.value=.12;l.frequency.value=5.2;
+lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(f*.012,t+Math.min(.6,d*.6));l.connect(lg);lg.connect(o.frequency);lg.connect(o2.frequency);
+g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.09);g.gain.setValueAtTime(v,t+Math.max(.1,d-.15));g.gain.linearRampToValueAtTime(0,t+d);o.connect(g);o2.connect(h).connect(g);g.connect(MU.bus);[o,o2,l].forEach(x=>{x.start(t);x.stop(t+d+.05)})}
+function pad(t,f,d,v){const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+d*.4);g.gain.linearRampToValueAtTime(0,t+d);o.connect(g).connect(MU.bus);o.start(t);o.stop(t+d+.05)}
+const PROG={calm:[0,4,3,0,1,4,3,0],battle:[0,0,4,3]};
+function mstep(t,s){const b=s%8,bar=Math.floor(s/8),M=MU.mood,root=PROG[M][bar%PROG[M].length],B=MU.bus;
+const walk=(lo,hi)=>{MU.deg=Math.max(lo,Math.min(hi,MU.deg+rnd([-2,-1,-1,0,1,1,2])));return MU.deg};
+if(M==='calm'){const e=60/76/2;
+if(b===0){if(bar%2===0){pad(t,pf(0,-1),e*16,.035);pad(t,pf(3,-1),e*16,.02)}[0,2,4,5].forEach((d,i)=>zheng(t+i*.1,pf(root+d,0),.045));if(bar%4===0)MU.flute=Math.random()<.5}
+if(bar%2===0&&b===0)tone(880,t,.06,'sine',.035,640,B);
+const end=bar%4===3;if(end){if(b===2){const d=root+5+(Math.random()<.5?0:2);MU.deg=d;MU.flute?flute(t,pf(d,0),e*5,.05):zheng(t,pf(d,0),.07)}return}
+if([0,3,4,6].includes(b)&&Math.random()<(b===0?.9:.6)){const d=walk(5,13);MU.flute?flute(t,pf(d,0),e*(b===6?2:1.6),.045):zheng(t,pf(d,0),.065)}}
+else{const e=60/126/2;
+if(b===0||b===4||b===3)tone(105,t,.32,'sine',b===0?.28:.18,42,B);if(b===0||b===4)noise(t,.06,180,.25,B);if(b===7&&Math.random()<.6)tone(150,t,.12,'sine',.12,60,B);
+if(b%2===1)tone(1000,t,.04,'sine',.03,760,B);
+if(b===0&&bar%4===0)noise(t,.35,6500,.07,B);
+if(b%2===0)zheng(t,pf(root+(b%4?3:0),-1),.06);
+if(Math.random()<.55){const d=walk(8,16);zheng(t,pf(d,0),.05)}}}
+function msched(){if(!MU.on||!AC)return;while(MU.next<AC.currentTime+.4){mstep(MU.next,MU.step);MU.next+=60/(MU.mood==='battle'?126:76)/2;MU.step++}}
+function musicOn(){if(MU.on||!BGM)return;try{ensureAC();MU.bus=AC.createGain();MU.bus.gain.setValueAtTime(0,AC.currentTime);MU.bus.gain.linearRampToValueAtTime(.55,AC.currentTime+1.5);MU.bus.connect(AC.destination);MU.next=AC.currentTime+.15;MU.step=0;MU.on=true;MU.timer=setInterval(msched,100);msched()}catch(e){}}
+function musicOff(){if(!MU.on)return;MU.on=false;clearInterval(MU.timer);const b=MU.bus;try{b.gain.cancelScheduledValues(AC.currentTime);b.gain.setValueAtTime(b.gain.value,AC.currentTime);b.gain.linearRampToValueAtTime(0,AC.currentTime+.4);setTimeout(()=>b.disconnect(),600)}catch(e){}}
+function setMood(){const m=S.phase==='battle'&&S.bstate==='running'?'battle':'calm';if(m!==MU.mood){MU.mood=m;MU.step=Math.ceil(MU.step/8)*8;if(MU.on&&AC)MU.next=Math.max(MU.next,AC.currentTime+.05)}}
+const audioIcon=()=>{$('mute').textContent=MUTE&&!BGM?'🔇':'🔊'};
 const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 function burst(sel,n,chars,spread){const el=document.querySelector(sel);if(!el||calm())return;const r=el.getBoundingClientRect(),a=$('app').getBoundingClientRect();for(let i=0;i<n;i++){const s=document.createElement('i'),ang=Math.random()*Math.PI*2,d=(spread||120)*(.4+Math.random()*.8);s.className='pt';s.textContent=rnd(chars);s.style.cssText='left:'+(r.left-a.left+r.width/2)+'px;top:'+(r.top-a.top+r.height/2)+'px;--dx:'+Math.cos(ang)*d+'px;--dy:'+(Math.sin(ang)*d-50)+'px;--r:'+(Math.random()*720-360)+'deg';$('fx').appendChild(s);setTimeout(()=>s.remove(),1000)}}
 function quake(){if(calm())return;const a=$('app');a.classList.remove('quake');void a.offsetWidth;a.classList.add('quake')}
@@ -499,8 +530,10 @@ battle:()=>{const f=S.foe,B=S.B,god=units().find(u=>u.k==='god'),gh=B?B.god.hp:g
 const b=S.bstate==='ready'?'<button class="b" data-act="fight">⚔️ 開始戰鬥</button><button class="b alt" data-act="modal" data-k="prep">🧰 整備 '+S.army.length+'/'+cap()+(S.army.some(hasMate)?'<i class="dot"></i>':'')+'</button>':S.bstate==='running'?'<button class="b alt" data-act="spd">⏩ '+(S.spd===2?'2 倍速':'1 倍速')+'</button>':'<button class="b gold" data-act="after">'+(S.bstate==='won'&&S.wave<10?'下一波 ▶':'看結算 ▶')+'</button>';
 return '<div class="bfield"><div class="bhud"><div class="bside"><span>🏯 '+S.god+'廟</span><div class="bar"><div id="bhl" style="width:'+Math.max(0,gh/gm*100)+'%;background:var(--jade)"></div></div><span id="bhlt">'+Math.ceil(Math.max(0,gh))+' / '+gm+'</span></div><div class="bname">第 '+S.wave+' 波'+(f.boss?'<span class="tier t-god">BOSS</span>':'')+'</div><div class="bside r"><span>👹 妖怪</span><div class="bar"><div id="bhr" style="width:'+(left/tot*100)+'%;background:var(--red)"></div></div><span id="bhrt">剩 '+left+' / '+tot+'</span></div></div>'+(S.bstate==='ready'?troops():'<div class="cvwrap"><canvas id="cv"></canvas>'+(S.bstate==='won'?'<div class="banner stay">擊退！<small>🪙 +'+S.inc+'</small></div>':S.bstate==='lost'?'<div class="banner stay">廟被攻破…</div>':'')+'</div>')+'<div class="bbot"><div class="ticker" id="tk">'+(B?B.line:(S.army.some(hasMate)?'把兵將拖到同名兵將身上就能合成・':'')+'前排擋怪、後排遠程輸出・點一下或拖曳換排')+'</div><span class="dmgc" id="dmgc">本場 <b>'+nf(S.bdT||0)+'</b>・本局 <b>'+nf(S.rdT)+'</b></span>'+(S.rdT?'<button class="ib" data-act="modal" data-k="dmg" title="傷害統計" aria-label="傷害統計">📊</button>':'')+'<div class="btns">'+b+'</div></div></div>'},
 end:()=>'<h2>'+STAGES[S.stage].n+'：'+(S.victory?'十波全守住了！':'這一局結束')+'</h2><div class="big">香火 +'+S.incense+'</div><p>守住 '+S.cleared+' 波・陣容 '+S.army.length+' 支籤・最高紀錄 '+META.best+' 波</p><div class="dmgbox"><div class="mt"><span>本局總輸出</span><b>'+nf(S.rdT)+'</b>'+(S.newDmg?'<span class="tier t-god">新紀錄！</span>':'')+'</div><div class="mt"><span>最高單局輸出</span><b>'+nf(META.bestDmg)+'</b></div></div>'+dmgList(8)+''+(S.victory?'<p class="xpline">'+(S.xpGain?'廟埕經驗 +'+S.xpGain:'廟埕已滿級')+'</p>'+S.lvUps.map(l=>'<p class="lvup">廟埕升到 Lv'+l+'！'+perkTxt(l)+'</p>').join(''):'<p class="hint">沒有過關，所以沒有廟埕經驗。但香火已經存入廟埕，可以拿去開神明包、幫神明升階，變強再來挑戰。</p>')+'<div class="btns"><button class="b" data-act="home">回廟埕升級</button><button class="b alt" data-act="again">直接再來一局</button></div>'};
+const sndBtns=()=>'<button class="b alt" data-act="mute">'+(MUTE?'🔇 音效：關':'🔊 音效：開')+'</button><button class="b alt" data-act="bgm">'+(BGM?'🎵 音樂：開':'🎵 音樂：關')+'</button>';
 const M={
-pause:()=>'<h3>⏸ 暫停</h3><div class="mcol"><button class="b" data-act="modal">▶ 繼續遊戲</button><button class="b alt" data-act="quit">'+(S.confirmQuit?'再按一次確定結束'+(S.phase==='god'?'':'（守住 '+(S.wave-1)+' 波，依此結算香火）'):'結束這局，回廟埕')+'</button><button class="b alt" data-act="mute">'+(MUTE?'🔇 音效：關':'🔊 音效：開')+'</button></div>',
+pause:()=>'<h3>⏸ 暫停</h3><div class="mcol"><button class="b" data-act="modal">▶ 繼續遊戲</button><button class="b alt" data-act="quit">'+(S.confirmQuit?'再按一次確定結束'+(S.phase==='god'?'':'（守住 '+(S.wave-1)+' 波，依此結算香火）'):'結束這局，回廟埕')+'</button>'+sndBtns()+'</div>',
+sound:()=>'<h3>🔊 聲音</h3><div class="mcol">'+sndBtns()+'</div>',
 prep:()=>'<h3>🧰 整備</h3>'+prep(),
 dmg:()=>'<h3>📊 傷害統計</h3>'+(dmgList(12)||'<p class="note">還沒有輸出紀錄</p>'),
 help:()=>'<h3>❓ 玩法</h3>'+'<p class="note">打完一局帶回香火，在這裡開神明包、湊碎片、幫神明升階，準備好再出發。升階會提高神明本身的攻擊和血量（二階 ×1.3、三階 ×1.7），也會強化祂的規則。</p><p class="note">只有過關才拿得到廟埕經驗（第一關 +100、第二關 +200）。打不過時，靠香火升階神明再來。每升一級廟的血量 +10%。</p><p class="note">神明包一次 3 張，每張給該神明 3 個碎片，四位神明機率各 25%。已滿階的神明改給 6 香火。也可以用 5 香火直接買 1 個指定神明的碎片。</p>'};
@@ -516,7 +549,7 @@ const p=power(false),rand=S.army.some(u=>u.sp==='rand');
 $('power').innerHTML='<span>攻擊 <b>'+(rand?'~':'')+p.atk+'</b></span><span>血量 <b>'+p.hp+'</b></span><span>收入 <b>+'+income()+'</b></span>';
 $('army').innerHTML=(G()?'<span class="unit t-gold">'+S.god+stars(gs())+' 攻'+fmt(G().a*SM[gs()])+' 血'+fmt(G().h*SM[gs()])+'</span>':'<span class="unit t-norm">廟口守衛（基本）</span>')+S.army.map(u=>'<span class="unit t-'+u.tier+'" title="'+eff(u,mult(u))+'">'+ico(u.n)+' '+u.n+'・'+lvt(u)+TIERS[u.tier].l+' '+short(u)+'</span>').join('');
 $('log').innerHTML=S.log.length?S.log.map(t=>'<li>'+t+'</li>').join(''):'<li>還沒有紀錄</li>';
-const sg=$('stage');$('app').dataset.ph=S.phase;sg.innerHTML=V[S.phase]();if(S.phase!==LPH){LPH=S.phase;sg.scrollTop=0;sg.classList.add('enter');setTimeout(()=>sg.classList.remove('enter'),420)}const md=$('modal');md.classList.toggle('on',!!S.modal);md.innerHTML=S.modal?'<div class="mbox" role="dialog" aria-modal="true"><button class="ib x" data-act="modal" aria-label="關閉">✕</button>'+M[S.modal]()+'</div>':'';if(S.phase==='battle'&&S.B)bindCanvas();S.anim=false;S.flash=null}
+const sg=$('stage');$('app').dataset.ph=S.phase;sg.innerHTML=V[S.phase]();if(S.phase!==LPH){LPH=S.phase;sg.scrollTop=0;sg.classList.add('enter');setTimeout(()=>sg.classList.remove('enter'),420)}const md=$('modal');md.classList.toggle('on',!!S.modal);md.innerHTML=S.modal?'<div class="mbox" role="dialog" aria-modal="true"><button class="ib x" data-act="modal" aria-label="關閉">✕</button>'+M[S.modal]()+'</div>':'';setMood();if(S.phase==='battle'&&S.B)bindCanvas();S.anim=false;S.flash=null}
 function doThrow(){snd('clack');let r=toss(),ward=false;if(r==='陰'&&S.ward>0){S.ward--;ward=true;r=toss()}
 S.bless=false;S.lastRes=r;S.anim=true;const c=S.cur;let sub;
 if(S.streak===0){
@@ -629,7 +662,8 @@ spd:()=>{S.spd=S.spd===2?1:2;render()},
 pause:()=>{S.modal='pause';S.confirmQuit=false;render()},
 quit:()=>{if(!S.confirmQuit){S.confirmQuit=true;render();return}S.modal=null;S.confirmQuit=false;if(S.phase==='god')goHome();else endRun(false)},
 drawer:()=>$('drawer').classList.toggle('open'),
-mute:()=>{MUTE=!MUTE;try{localStorage.setItem('jiao-mute',MUTE?'1':'')}catch(e){}$('mute').textContent=MUTE?'🔇':'🔊';if(S.modal)render()},
+mute:()=>{MUTE=!MUTE;try{localStorage.setItem('jiao-mute',MUTE?'1':'')}catch(e){}audioIcon();if(S.modal)render()},
+bgm:()=>{BGM=!BGM;try{localStorage.setItem('jiao-bgm',BGM?'1':'0')}catch(e){}BGM?musicOn():musicOff();audioIcon();if(S.modal)render()},
 start:i=>newRun(i||0),
 pack:()=>{if(META.inc<20)return;META.inc-=20;S.confirmReset=false;S.packRes=[0,1,2].map(()=>{const g=rnd(GODS);if(gst(g.n)>=3){META.inc+=6;return{g,t:'已滿階ß → 香火 +6'}}META.sh[g.n]=(META.sh[g.n]||0)+3;return{g,t:'碎片 +3'}});save();addLog('開神明包：'+S.packRes.map(x=>x.g.n).join('、'));render();snd('great');burst('.cards',20,['✨','⭐'],160)},
 buy:i=>{const g=GODS[i];if(META.inc<5||gst(g.n)>=3)return;META.inc-=5;META.sh[g.n]=(META.sh[g.n]||0)+1;save();render()},
@@ -649,8 +683,9 @@ const h=document.elementFromPoint(e.clientX,e.clientY),a=byId(d.k),tu=h&&h.close
 if(tu&&a){const k=byId(tu.dataset.k);merge(k,a);S.flash=k.id;render();snd('great');burst('.u.lvup',18,['✨','⭐'],110)}
 else if(tc&&a){a.pos=tc.classList.contains('c-f')?'f':'b';render();snd('click')}else render()});
 window.addEventListener('pointercancel',()=>{if(DRAG&&DRAG.g)DRAG.g.remove();if(DRAG&&DRAG.on)render();DRAG=null});
-$('app').addEventListener('click',e=>{if(NOCLICK)return;if(e.target.id==='modal'){ACT.modal();return}const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=ACT[b.dataset.act];if(!a)return;if(b.dataset.act!=='throw')snd('click');a(+b.dataset.i,b.dataset.k)});
-$('mute').textContent=MUTE?'🔇':'🔊';
+$('app').addEventListener('click',e=>{if(NOCLICK)return;if(e.target.id==='modal'){ACT.modal();return}const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=ACT[b.dataset.act];if(!a)return;if(b.dataset.act!=='throw')snd('click');if(b.dataset.act!=='bgm')musicOn();a(+b.dataset.i,b.dataset.k)});
+audioIcon();
+document.addEventListener('visibilitychange',()=>{if(AC)document.hidden?AC.suspend():AC.resume()});
 window.addEventListener('resize',()=>{if(S&&S.phase==='battle'&&S.B)bindCanvas()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.modal)ACT.modal()});
 S={phase:'title',army:[],log:[],god:null,foe:null,wave:1,gold:0,grudge:0,ward:0};render();
