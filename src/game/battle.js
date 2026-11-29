@@ -1,0 +1,73 @@
+// 即時戰鬥：生怪、移動、攻擊、技能、勝負
+import {snd} from '../audio/sfx.js';
+import {LITE, S, gs} from '../core/state.js';
+import {$, nf, rnd} from '../core/util.js';
+import {ROLE, mgOf, rgOf} from '../data/cards.js';
+import {EN} from '../data/enemies.js';
+import {draw} from './draw.js';
+import {EAT, EHP, SM_, addLog, byId, income, mkUnits, power} from './run.js';
+import {burst, quake} from '../ui/fx.js';
+import {dmgBody} from '../ui/parts.js';
+import {render} from '../ui/render.js';
+
+const TEMPLE=3,RH={戰:2.5,坦:3,射:2,法:2,輔:2},SKN={媽祖:'慈航普渡',關公:'青龍偃月斬',土地公:'土地撒錢',月老:'牽紅線',三太子:'風火輪'};
+const FX=360,BX=230,TX=80,IMGC={};
+const lead=f=>{let b=null;for(const e of S.B.es)if(!e.dead&&f(e)&&(!b||e.x<b.x))b=e;return b};
+function addFx(o){if(o.k==='n'&&S.B.fx.length>140)return;S.B.fx.push(Object.assign({t:0,life:.7},o))}
+function spawnE(k,x){const E=EN[k],B=S.B,e={k,E,x:x||1060,lat:.12+Math.random()*.76,hp:EHP(S.wave)*(E.boss&&S.wave<10?Math.min(E.hp,10):E.hp),atk:EAT(S.wave)*(E.boss&&S.wave<10?Math.min(E.atk,2):E.atk),spd:E.spd*(.9+Math.random()*.2),fly:!!E.fly,boss:!!E.boss,tg:null,cd:.6,hitT:0,dieT:0,dead:false,sk:0};e.mh=e.hp;if(e.boss){e.lat=.5;B.banner={txt:E.n+' 出現！',t:0};B.line=E.n+' 出現了！';snd('gong')}B.es.push(e)}
+function dmgE(e,d,k){const B=S.B;if(e.dead||d<=0)return;if(e.k==='年'){const su=B.us.find(u=>String(u.k)===String(k));if(su&&su.a.n==='鞭炮')d*=3}e.hp-=d;e.hitT=.15;S.bd[k]=(S.bd[k]||0)+d;S.rd[k]=(S.rd[k]||0)+d;S.bdT+=d;S.rdT+=d;if(d>=1)addFx({k:'n',x:e.x,lat:e.lat,txt:nf(d),col:'#ffe08a',fly:e.fly,big:e.boss});if(B.t-B.lastS>.16){snd('hit');B.lastS=B.t}
+if(e.hp<=0){e.dead=true;e.dieT=.5;S.coinE=(S.coinE||0)+(e.boss?20:1);if(e.tg&&e.tg!==B.god&&e.tg.eng)e.tg.eng--;e.tg=null}}
+function hurt(t,d,q){const B=S.B;if(t.hp<=0)return;t.hp=Math.max(0,t.hp-d);if(!q){t.hitT=.2;addFx({k:'n',x:t.x,lat:t.lat,txt:'-'+nf(d),col:'#ff8a7a'})}
+if(t===B.god){if(B.t-B.lastQ>.6){quake();B.lastQ=B.t}if(t.hp<=0){S.bstate='lost';B.line='廟被攻破了……'}}else if(t.hp<=0){B.es.forEach(e=>{if(e.tg===t)e.tg=null});t.eng=0;B.line=t.a.n+' 倒下了'}}
+function skill(){const B=S.B,g=B.god,gi=gs()-1;B.skG=1;B.banner={txt:SKN[S.god]+'！',t:0};snd('great');
+if(S.god==='媽祖'){const pc=[.3,.4,.5][gi];B.us.forEach(u=>{if(u.hp>0){u.hp=Math.min(u.mh,u.hp+u.mh*pc);addFx({k:'n',x:u.x,lat:u.lat,txt:'+'+nf(u.mh*pc),col:'#7dff9c'})}});g.hp=Math.min(g.mh,g.hp+g.mh*.1);B.line='媽祖「慈航普渡」治療所有兵將'}
+else if(S.god==='關公'){const d=g.atk*[3,4,5][gi];B.es.forEach(e=>{if(!e.dead&&e.x<FX+280)dmgE(e,d,'god')});addFx({k:'r',x:FX+120,lat:.5,rad:260,col:'#ffd36a',life:.5});B.line='關公「青龍偃月斬」橫掃前線'}
+else if(S.god==='土地公'){const n=[4,6,9][gi];S.gold+=n;addFx({k:'n',x:TX,lat:.5,txt:'🧧 +'+n,col:'#ffd36a',big:1});B.line='土地公撒錢，香油錢 +'+n}
+else if(S.god==='三太子'){const d=g.atk*[2,2.5,3][gi];B.es.forEach(e=>{if(!e.dead)dmgE(e,d,'god')});[300,560,820].forEach((x,i)=>addFx({k:'r',x,lat:.5,rad:240,col:'#ff7a3a',life:.4+i*.1}));B.line='三太子「風火輪」橫掃全場'}
+else if(S.god==='月老'){const pc=[.3,.45,.6][gi];B.us.forEach(u=>{if(u.hp<=0||u.atk<.5)return;const t=lead(e=>e.x<=u.x+u.rng+(u.R.mel?30:0));if(t)dmgE(t,u.atk*pc,u.k)});B.line='月老「牽紅線」兵將同時追加攻擊'}}
+const dist=(e,x,l)=>Math.hypot(e.x-x,(e.lat-l)*240);
+function near(x,l,r,n,first){const out=first?[first]:[];B_es().filter(e=>!e.dead&&e!==first&&dist(e,x,l)<=r).sort((a,b)=>dist(a,x,l)-dist(b,x,l)).slice(0,n-out.length).forEach(e=>out.push(e));return out}
+const B_es=()=>S.B.es;
+function magic(u,tg,mg){const B=S.B;if(mg.m==='chain'){let cur=tg,d=u.atk;const hit=[tg],pts=[{x:u.x,lat:u.lat},{x:tg.x,lat:tg.lat}];dmgE(tg,d,u.k);
+while(hit.length<mg.n){const nx=B.es.filter(e=>!e.dead&&!hit.includes(e)&&dist(e,cur.x,cur.lat)<=170).sort((a,b)=>dist(a,cur.x,cur.lat)-dist(b,cur.x,cur.lat))[0];if(!nx)break;d*=.85;dmgE(nx,d,u.k);hit.push(nx);pts.push({x:nx.x,lat:nx.lat});cur=nx}
+B.fx.push({k:'z',pts,t:0,life:.28,x:tg.x,lat:tg.lat})}
+else{const row=B.es.filter(e=>!e.dead&&e.x>=u.x&&e.x<=u.x+u.rng&&Math.abs(e.lat-tg.lat)<=.18).sort((a,b)=>a.x-b.x).slice(0,mg.n);if(!row.includes(tg)){row.pop();row.unshift(tg)}row.forEach(e=>dmgE(e,u.atk,u.k));
+B.fx.push({k:'b',x:u.x,lat:u.lat,x2:Math.min(1060,u.x+u.rng),l2:tg.lat,t:0,life:.25})}}
+const TR=.34;
+function taunter(x,l,not){let b=null;for(const u of S.B.us)if(u.tt&&u!==not&&u.hp>0&&Math.abs(u.x-x)<=140&&Math.abs(u.lat-l)<=TR&&(!b||Math.abs(u.lat-l)<Math.abs(b.lat-l)))b=u;return b}
+function tick(dt){const B=S.B,g=B.god;B.t+=dt;B.skG=Math.max(0,B.skG-dt);
+if(B.q.length){B.spawnT-=dt;if(B.spawnT<=0){spawnE(B.q.shift());B.spawnT=Math.max(.45,1.15-S.wave*.06)}}
+for(const e of B.es){if(e.dead){e.dieT-=dt;continue}e.hitT=Math.max(0,e.hitT-dt);
+if(e.boss){e.sk+=dt;if(e.k==='魈'&&e.sk>=4){e.sk=0;B.us.filter(u=>u.hp>0&&u.x===FX).forEach(u=>hurt(u,e.atk*.4));addFx({k:'r',x:FX+20,lat:.5,rad:200,col:'#ff6a4a',life:.5});quake();B.line='山魈頭目重擊前排！'}
+if(e.k==='虎'&&e.sk>=5){e.sk=0;const back=B.us.filter(u=>u.hp>0&&u.x===BX),tg=back.length?rnd(back):null;if(tg&&e.tg!==tg){if(e.tg&&e.tg!==g&&e.tg.eng)e.tg.eng--;e.tg=tg;tg.eng++;e.txp=tg.x+30;e.tlat=tg.lat;hurt(tg,e.atk*1.5);B.line='虎姑婆撲向後排的'+tg.a.n+'！';quake()}}
+if(e.k==='魔'&&e.sk>=6){e.sk=0;const al=B.us.filter(u=>u.hp>0).sort(()=>Math.random()-.5).slice(0,2);al.forEach(u=>u.dz=3);if(al.length)B.line='魔神仔迷惑了'+al.map(u=>u.a.n).join('、')+'！'}
+if(e.k==='年'&&e.sk>=6){e.sk=0;B.us.filter(u=>u.hp>0&&u.x===FX).forEach(u=>u.dz=1.5);addFx({k:'r',x:FX+60,lat:.5,rad:240,col:'#ffd36a',life:.6});quake();B.line='年獸怒吼！前排嚇呆了'}
+if(e.k==='王'&&e.sk>=6){e.sk=0;for(let i=0;i<3;i++)spawnE('妖',e.x+30+i*20);B.total+=3;B.line='千年妖王召喚小妖！'}}
+if(e.tg&&e.tg!==g&&e.tg.hp>0&&!e.tg.tt){const T=taunter(e.tg.x,e.tg.lat,e.tg);if(T){e.tg.eng--;e.tg=T;T.eng++;e.txp=T.x+30;e.tlat=T.lat+(Math.random()-.5)*.1}}
+if(e.tg&&(e.tg===g||e.tg.hp>0)){if(e.tlat!=null)e.lat+=(e.tlat-e.lat)*Math.min(1,dt*4);if(e.txp!=null)e.x+=(e.txp-e.x)*Math.min(1,dt*6);e.cd-=dt;if(e.cd<=0){e.cd=e.boss?1.3:1;hurt(e.tg,e.atk);if(e.E.psn&&e.tg!==g){e.tg.psn=3;e.tg.pd=e.atk*.5}if(S.bstate!=='running')return}continue}
+e.tg=null;const nx=e.x-(e.E.hop?(Math.floor(B.t*2.2+e.lat*7)%2?e.spd*1.9:0):e.spd)*dt;
+if(!e.fly)for(const L of [FX,BX]){const bx=L+30;if(e.x>=bx&&nx<bx){let c=taunter(L,e.lat,null);if(!c)for(const u of B.us)if(u.hp>0&&u.x===L&&u.eng<u.blk&&(!c||Math.abs(u.lat-e.lat)<Math.abs(c.lat-e.lat)))c=u;if(c){e.tg=c;c.eng++;e.x=bx;e.txp=c.x+30;e.tlat=c.lat+(Math.random()-.5)*.1;break}}}
+if(!e.tg){e.x=nx;if(e.x<=TX+70){e.dead=true;e.dieT=.3;hurt(g,(3+S.wave*.8)*SM_()*(e.boss?4:1));if(g.hp>0)B.line=e.E.n+'衝進廟裡了！';if(S.bstate!=='running')return}}}
+B.es=B.es.filter(e=>!e.dead||e.dieT>0);
+for(const u of B.us){if(u.hp<=0)continue;u.atkT=Math.max(0,u.atkT-dt);u.hitT=Math.max(0,u.hitT-dt);if(u.psn>0){u.psn-=dt;hurt(u,u.pd*dt,1);if(u.hp<=0)continue}if(u.dz>0){u.dz-=dt;continue}u.cd-=dt;if(u.cd>0)continue;
+if(u.heal){let tg=g.hp>0&&g.hp<g.mh?g:null;for(const v of B.us)if(v.hp>0&&v.hp<v.mh&&(!tg||v.hp/v.mh<tg.hp/tg.mh))tg=v;if(tg){const h=2+u.mh*.6;tg.hp=Math.min(tg.mh,tg.hp+h);addFx({k:'n',x:tg.x,lat:tg.lat,txt:'+'+nf(h),col:'#7dff9c'})}u.cd=3;continue}
+if(u.atk<.5){u.cd=1;continue}
+if(u.R.mel){let tg=B.es.find(e=>!e.dead&&e.tg===u)||lead(e=>!e.fly&&e.x<=u.x+u.rng&&Math.abs(e.lat-u.lat)<.4);if(tg){dmgE(tg,u.atk,u.k);u.atkT=.2;addFx({k:'s',x:tg.x,lat:tg.lat,life:.2});u.cd=u.R.cd}else u.cd=.15}
+else{const tg=lead(e=>e.x<=u.x+u.rng);if(tg){const mg=u.mg?{...u.mg,n:u.mg.n||1+Math.floor(Math.random()*5)}:null;if(mg&&mg.m!=='blast')magic(u,tg,mg);else B.pr.push({x:u.x,lat:u.lat,t:tg,tx:tg.x,tl:tg.lat,d:u.atk,k:u.k,ty:mg?'orb':u.R.proj,mg});u.atkT=.2;u.cd=u.R.cd}else u.cd=.15}}
+if(g.hp>0){g.hitT=Math.max(0,g.hitT-dt);g.cd-=dt;if(g.cd<=0){const tg=lead(e=>e.x<=TX+640);if(tg){B.pr.push({x:TX+30,lat:.5,t:tg,tx:tg.x,tl:tg.lat,d:g.atk,k:'god',ty:'gold',aoe:0});g.cd=1.2}else g.cd=.2}B.skT+=dt;if(B.skT>=8){B.skT=0;skill()}}
+for(const pr of B.pr){if(!pr.t.dead){pr.tx=pr.t.x;pr.tl=pr.t.lat}const dx=pr.tx-pr.x,dl=(pr.tl-pr.lat)*240,ds=Math.hypot(dx,dl),st=(pr.ty==='orb'?650:950)*dt;
+if(ds<=st){pr.done=true;if(pr.mg){const r=pr.mg.r||110;near(pr.tx,pr.tl,r,pr.mg.n,pr.t.dead?null:pr.t).forEach(e=>dmgE(e,pr.d,pr.k));addFx({k:'r',x:pr.tx,lat:pr.tl,rad:r,col:'#c79bff',life:.35})}else if(!pr.t.dead)dmgE(pr.t,pr.d,pr.k)}else{pr.x+=dx/ds*st;pr.lat+=dl/ds*st/240}}
+B.pr=B.pr.filter(pr=>!pr.done);
+for(const f of B.fx)f.t+=dt;B.fx=B.fx.filter(f=>f.t<f.life);if(B.banner){B.banner.t+=dt;if(B.banner.t>1.4)B.banner=null}
+if(S.bstate==='running'&&!B.q.length&&!B.es.some(e=>!e.dead)){S.bstate='won';B.line='擊退所有妖怪！'}}
+function hud(){const B=S.B,g=B.god,left=B.q.length+B.es.filter(e=>!e.dead).length,set=(id,f)=>{const el=$(id);if(el)f(el)};
+set('bhl',el=>el.style.width=Math.max(0,g.hp/g.mh*100)+'%');set('bhlt',el=>el.textContent=Math.ceil(Math.max(0,g.hp))+' / '+g.mh);set('bhr',el=>el.style.width=(left/B.total*100)+'%');set('bhrt',el=>el.textContent='剩 '+left+' / '+B.total);set('tk',el=>el.textContent=B.line);if(S.modal==='dmg'&&B.t-(B.dmgT||0)>.25){B.dmgT=B.t;set('dmgbox',el=>el.innerHTML=dmgBody())}}
+function fight(){const run=S;S.modal=null;S.bstate='running';S.spd=S.spd||1;S.bd={};S.bdT=0;const us=mkUnits(power(true)),god=us.find(u=>u.k==='god');
+const sol=us.filter(u=>u.k!=='god').map(u=>{const a=byId(u.k),R=ROLE[a.t];return{...u,a,R,x:u.pos==='f'?FX:BX,lat:.5,cd:Math.random()*R.cd,blk:R.blk,tt:!!a.tt,eng:0,atkT:0,hitT:0,heal:a.sp==='heal',rng:rgOf(a),mg:mgOf(a)}});
+['f','b'].forEach(ps=>{const g=sol.filter(u=>u.pos===ps);g.forEach((u,i)=>u.lat=(i+1)/(g.length+1))});
+S.B={t:0,q:S.foe.list.slice(),total:S.foe.list.length,spawnT:.4,es:[],us:sol,god:{...god,x:TX,lat:.5,cd:.6,hitT:0},pr:[],fx:[],skT:0,skG:0,line:S.foe.list.length+' 隻妖怪來襲！',banner:null,lastS:0,lastQ:0};
+render();snd('good');let last=0;
+const loop=ts=>{if(S!==run||S.phase!=='battle')return;if(last&&ts-last<1000/(LITE?20:30)-4){requestAnimationFrame(loop);return}let el=Math.min(.12,last?(ts-last)/1000:0);last=ts;if(S.modal!=='pause')while(el>0&&S.bstate==='running'){const dt=Math.min(.034,el);el-=dt;for(let i=0;i<(S.spd||1)&&S.bstate==='running';i++)tick(dt)}draw();hud();if(S.bstate==='running')requestAnimationFrame(loop);else battleEnd()};requestAnimationFrame(loop)}
+function battleEnd(){const f=S.foe;if(S.bstate==='won'){S.inc=10+S.wave*2+income();S.gold+=S.inc;S.wcoin=5+S.wave;S.coinE=(S.coinE||0)+S.wcoin;addLog('第 '+S.wave+' 波擊退'+f.name+'，香油錢 +'+S.inc);render();snd('gong');setTimeout(()=>burst('.cvwrap',22,['🧧','🪙','✨'],160),50)}else{addLog('第 '+S.wave+' 波，廟被'+f.name+'攻破');render();snd('lose');quake()}}
+
+export {TEMPLE, RH, SKN, FX, BX, TX, IMGC, TR, fight};

@@ -1,0 +1,20 @@
+// 彈出視窗
+import {META, S, TL} from '../core/state.js';
+import {stars} from '../core/util.js';
+import {CCOST, CNEED, CSM, POOL_N, ROLE, TN, ico} from '../data/cards.js';
+import {EN, bossOf, midOf} from '../data/enemies.js';
+import {CH, LV_, lvName, lvOpen, lvRec, lvXp} from '../data/levels.js';
+import {canUp} from '../game/meta.js';
+import {dmgBody, effH, prep, sndBtns} from './parts.js';
+
+const M={
+lvl:()=>{const L=LV_[S.mlv],r=lvRec(L.k),op=lvOpen(L.k);return '<h3>'+CH[L.c].ic+' '+lvName(L.k)+'</h3><div class="lvinfo"><p>⚔️ 共 10 波・難度 ×'+L.m+'</p><p>👹 第 5 波 BOSS '+EN[midOf(L.k)].n+'・第 10 波 BOSS '+EN[bossOf(L.k)].n+'</p><p>🎁 通關獎勵：廟埕經驗 +'+lvXp(L)+'・香火約 '+Math.round(150*L.m)+'</p>'+(r?'<p>🏆 最佳紀錄：'+(r.w?'已通關':'守住 '+r.b+' 波')+'</p>':'')+'</div>'+(op?'<div class="mcol"><button class="b gold big-b" data-act="start" data-k="'+L.k+'">出征 ▶</button></div>':'<p class="note" style="text-align:center">🔒 先打通前一關才能挑戰</p>')},
+card:()=>{const n=S.mcard,p=POOL_N[n],c=META.cards[n];if(!c)return '<h3>'+ico(n)+' '+n+'</h3><p class="note" style="text-align:center">'+p.r+'籤・'+TN[p.t]+(TL()<(p.req||0)?'・廟埕 Lv'+p.req+' 才求得到':'・還沒收集，去求籤吧')+'</p>'+effH(p);
+const need=CNEED[c.lv],at=s=>({...p,a:p.a*CSM[s],h:p.h*CSM[s],g:p.g?p.g*CSM[s]:p.g});return '<h3>'+ico(n)+' '+n+' <span class="stars">'+stars(c.lv)+'</span></h3><p class="note" style="text-align:center">'+p.r+'籤・'+TN[p.t]+'・'+ROLE[p.t].n+(ROLE[p.t].pos==='f'?'（預設前排）':'（預設後排）')+'</p><p class="note">目前（'+stars(c.lv)+'）</p>'+effH(at(c.lv))+(need?'<p class="note" style="margin-top:12px">升星後（'+stars(c.lv+1)+'）</p>'+effH(at(c.lv+1))+'<div class="mcol" style="margin-top:14px"><button class="b gold" data-act="cup" data-k="'+n+'"'+(canUp(n)?'':' disabled')+'>升星（碎片 '+c.sh+' / '+need+'・🪙'+CCOST[c.lv]+'）</button>'+(c.sh>=need&&META.gold<CCOST[c.lv]?'<p class="note">金幣不夠（目前 🪙'+META.gold+'），出征打妖怪可以賺金幣</p>':'')+'</div>':'<p class="note" style="margin-top:12px">已滿星</p>')},
+pause:()=>'<h3>⏸ 暫停</h3><div class="mcol"><button class="b" data-act="modal">▶ 繼續遊戲</button><button class="b alt" data-act="quit">'+(S.confirmQuit?'再按一次確定結束'+(S.phase==='god'||S.phase==='deck'?'':'（守住 '+(S.wave-1)+' 波，依此結算香火和金幣）'):'結束這局，回廟埕')+'</button>'+sndBtns()+'</div>',
+sound:()=>'<h3>🔊 聲音</h3><div class="mcol">'+sndBtns()+'</div>',
+prep:()=>'<h3>🧰 整備</h3>'+prep(),
+dmg:()=>'<h3>📊 傷害統計</h3><div id="dmgbox">'+dmgBody()+'</div>',
+help:()=>'<h3>❓ 玩法</h3><p class="note">廟埕中間由左到右是一關一關的關卡（◀ ▶ 可以翻頁），每關 10 波，打通才會解鎖下一關；第 5、10 波會有 BOSS。</p><p class="note">在「求籤」花香火抽兵將籤，收集越多、組合越多。出征前從籤譜挑 4 支籤放進籤筒，這一局只會抽到籤筒裡的籤。重複抽到的籤會變成碎片，碎片湊滿再花金幣就能升星，數值永久提升。</p><p class="note">🧧 香油錢：只在這一局裡用（重抽、免陰筊、加持筊），局結束就歸零。🪔 香火：局結束依守住的波數給，用來求籤。🪙 金幣：戰鬥中打倒妖怪（BOSS 給更多）、守住每一波都會累積，局結束帶回，用來幫籤升星（★2 要 100、★3 要 300）和神明升階（二階 500、三階 1500）。</p>'+'<p class="note">打完一局帶回香火，在這裡開神明包、湊碎片、幫神明升階，準備好再出發。升階會提高神明本身的攻擊和血量（二階 ×1.3、三階 ×1.7），也會強化祂的規則。</p><p class="note">只有過關才拿得到廟埕經驗（第一關 +100、第二關 +200）。打不過時，靠香火升階神明再來。每升一級廟的血量 +10%。</p><p class="note">神明和兵將籤在同一個「求籤」裡：神明只有 2.5% 的機率，但誠心值每求一次 +1，滿 40 必定請到神明。一開始只有土地公坐鎮。</p>'};
+
+export {M};

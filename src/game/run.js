@@ -1,0 +1,66 @@
+// 局內流程：抽籤、擲筊、合成、陣容數值、開局與結算
+import {snd} from '../audio/sfx.js';
+import {G, MAXTL, META, S, TL, XPN, gs, save, setS} from '../core/state.js';
+import {stars} from '../core/util.js';
+import {CSM, LV, LVN, POOL_N, ROLE, TIERS} from '../data/cards.js';
+import {EN, THEMES, bossOf, midOf} from '../data/enemies.js';
+import {SM} from '../data/gods.js';
+import {LVS, LV_, lvOpen, lvXp, nextLv, perkTxt} from '../data/levels.js';
+import {RH, TEMPLE} from './battle.js';
+import {cst, owned} from './meta.js';
+import {burst} from '../ui/fx.js';
+import {render} from '../ui/render.js';
+
+const mult=u=>TIERS[u.tier].m*LV[u.lv||1];
+const LTH=k=>{const L=LV_[k]||LVS[0],th=THEMES[(L.i-1+L.c*3)%THEMES.length];return L.i===10?{...th,tip:th.tip+'｜關底 BOSS 年獸：怕鞭炮，鞭炮傷害 ×3'}:th};
+function waveList(w){const n=4+2*w,L=[],W=LTH(S.lvl).w,ks=Object.keys(W),tot=ks.reduce((s,k)=>s+W[k],0);for(let i=0;i<n;i++){let x=Math.random()*tot,k=ks[0];for(const q of ks){x-=W[q];if(x<=0){k=q;break}}L.push(k)}if(w===5)L.splice(Math.floor(n*.6),0,midOf(S.lvl));if(w===10)L.push(bossOf(S.lvl));return L}
+function enemy(w){const boss=w===5||w===10;return{boss,name:w===10?EN[bossOf(S.lvl)].n:w===5?EN[midOf(S.lvl)].n:'妖群',list:waveList(w)}}
+const EHP=w=>(7+w*w*.9+w*3)*SM_(),EAT=w=>(1.5+w*.8)*SM_();
+const SM_=()=>(LV_[S.lvl]||LVS[0]).m;
+function drawOne(){const D=(S.deck&&S.deck.length?S.deck:owned()).map(n=>POOL_N[n]).filter(Boolean),W={上上:.7,中:1,下下:.8};let x=Math.random()*D.reduce((s,q)=>s+W[q.r],0),p=D[D.length-1];for(const q of D){x-=W[q.r];if(x<=0){p=q;break}}
+const st=cst(p.n),m=CSM[st];return{...p,a:p.a*m,h:p.h*m,g:p.g?p.g*m:p.g,star:st}}
+function offer(){S.offer=[drawOne(),drawOne(),drawOne()];snd('draw')}
+function perWave(){return S.god==='土地公'?(gs()>=3?4:3):2}
+const rcost=()=>S.god==='土地公'&&gs()>=2?5:10;
+function addLog(t){S.log.unshift(t);if(S.log.length>50)S.log.pop()}
+function power(roll){const g=G(),gm=SM[gs()];let atk=g?g.a*gm:4,hp=g?g.h*gm:15,am=1,hm=1;const gk=1.2+.1*(gs()-1);const parts=[{k:'god',v:atk,hv:hp}];const cnt={};S.army.forEach(u=>cnt[u.t]=(cnt[u.t]||0)+1);
+S.army.forEach((u,i)=>{const m=mult(u);let k=1;if(S.god==='關公'&&u.t==='戰')k*=gk+.1;if(S.god==='月老'&&cnt[u.t]>=2)k*=gk;if(S.god==='三太子'&&(u.t==='射'||u.t==='法'))k*=gk;
+const a=u.sp==='rand'?(roll?Math.random()*18:9):u.a;atk+=a*m*k;parts.push({k:u.id,v:a*m*k,hv:u.h*m*k});hp+=u.h*m*k;if(u.sp==='atk10')am+=.1;if(u.sp==='hp15')hm+=.15});
+return{atk:Math.max(1,Math.round(atk*am)),hp:Math.max(1,Math.round(hp*hm)),parts,am,hm}}
+function income(){return S.army.reduce((s,u)=>s+(u.g?Math.round(u.g*mult(u)):0),0)}
+function odds(){let s=.5,l=.25,y=.25;if(S.bless){s=.7;l=.15;y=.15}if(S.god==='媽祖'&&gs()>=3){s+=.05;y-=.05}const sh=Math.min(y,.08*S.army.filter(u=>u.sp==='laugh').length);return{s,l:l+sh,y:y-sh}}
+function toss(){const o=odds(),x=Math.random();return x<o.s?'聖':x<o.s+o.l?'笑':'陰'}
+function newRun(k){k=LV_[k]&&lvOpen(k)?k:nextLv();setS({stage:LV_[k].c,lvl:k,phase:'god',god:null,wave:1,gold:20+(TL()>=2?10:0),grudge:0,ward:TL()>=4?1:0,bless:false,pity:false,army:[],picks:0,offer:[],cur:null,streak:0,log:[],foe:null,rd:{},rdT:0,bd:{},bdT:0,gpos:'b',uid:0,gone:{}});render()}
+const cap=()=>8+(S.wave>=4?1:0)+(S.wave>=7?1:0);
+const sellV=u=>(u.r==='上上'?8:4)*(u.copies||1);
+function merge(keep,o){if((keep.lv||1)!==(o.lv||1)||(keep.lv||1)>=3)return;keep.copies=(keep.copies||1)+(o.copies||1);keep.lv=(keep.lv||1)+1;if(TIERS[o.tier].m>TIERS[keep.tier].m)keep.tier=o.tier;
+const i=S.army.indexOf(o);if(i>=0){S.army.splice(i,1);['rd','bd'].forEach(m=>{if(S[m][o.id]){S[m][keep.id]=(S[m][keep.id]||0)+S[m][o.id];delete S[m][o.id]}})}addLog('「'+keep.n+'」合成 → '+LVN[keep.lv]+'・'+TIERS[keep.tier].l)}
+function sell(u){const i=S.army.indexOf(u);if(i<0)return 0;S.gone[u.id]=u.n+'（已移除）';S.army.splice(i,1);const v=sellV(u);S.gold+=v;addLog('移除「'+u.n+'」，香油錢 +'+v);return v}
+function finish(){const c=S.cur;S.tstate='done';S.mergeNote='';c.id=++S.uid;c.lv=1;c.copies=1;c.pos=ROLE[c.t].pos;
+if(S.army.length<cap()){S.army.push(c);addLog('「'+c.n+'」→ '+TIERS[c.tier].l)}else{S.tstate='full';S.overflow=c}if(c.sp==='grudge')S.grudge++;
+if(S.grudge>=3){S.grudge=0;S.pity=true;addLog('怨氣滿了！下一支籤保底神籤')}}
+const lvt=u=>(u.lv||1)>1?LVN[u.lv]+'・':'';
+const byId=k=>S.army.find(u=>String(u.id)===String(k));
+const lab=k=>{if(k==='god')return S.god+stars(gs())+'（廟）';const u=byId(k);return u?u.n+'・'+lvt(u)+TIERS[u.tier].l:(S.gone[k]||'已離隊');};
+const canMerge=(a,b)=>!!(a&&b&&a!==b&&a.n===b.n&&(a.lv||1)===(b.lv||1)&&(a.lv||1)<3),hasMate=a=>S.army.some(b=>canMerge(a,b));
+const lab2=k=>k==='god'?S.god:(byId(k)||{n:'?'}).n;
+function mkUnits(p){return p.parts.map(x=>{const g=x.k==='god',mh=Math.max(1,Math.round(x.hv*(g?TEMPLE*(1+.1*(TL()-1)):RH[byId(x.k).t])*p.hm));return{k:x.k,atk:Math.max(0,x.v*p.am),hp:mh,mh,pos:g?'t':byId(x.k).pos}})}
+function units(){if(S.fb&&S.fb.us)return S.fb.us;return mkUnits(power(false))}
+function doThrow(){snd('clack');let r=toss(),ward=false;if(r==='陰'&&S.ward>0){S.ward--;ward=true;r=toss()}
+S.bless=false;S.lastRes=r;S.anim=true;const c=S.cur;let sub;
+if(S.streak===0){
+if(r==='聖'){c.tier='norm';S.streak=1;S.tstate='streak';sub='一平一凸，神明同意。要收手，還是再擲拚金籤？'}
+else if(r==='笑'){if(Math.random()<.5){c.tier='mut';sub='神明笑而不答……籤變異強化了！'}else{const o=drawOne();S.cur={...o,tier:'norm'};sub='神明笑而不答……「'+c.n+'」變成了「'+o.n+'」'}finish()}
+else{if(S.god==='媽祖'){c.tier='norm';sub='兩凸朝上，但媽祖庇佑，籤照拿'}else{c.tier='weak';S.grudge++;sub='兩凸朝上，籤效果減弱，怨氣 +1'}finish()}}
+else{
+if(r==='聖'){S.streak++;if(S.streak>=3){c.tier='god';sub='連三聖筊！升級成神籤';finish()}else{c.tier='gold';sub='連兩聖筊！已經是金籤，還要再賭嗎？'}}
+else if(r==='笑'){sub='神明笑而不答，維持現狀，可以再擲'}
+else if(S.god==='媽祖'&&gs()>=2){c.tier='norm';sub='陰筊，升級歸零，但媽祖庇佑沒有減弱';finish()}
+else{c.tier='weak';S.grudge++;sub='貪心了……陰筊，升級全沒了，籤還被減弱（怨氣 +1）';finish()}}
+S.sub=(ward?'免陰筊生效，重擲一次。':'')+sub;render();const tr=S.cur.tier;setTimeout(()=>{snd(r==='聖'?(tr==='god'?'great':'good'):r==='笑'?'laugh':'bad');if(r==='聖')burst('.table',tr==='god'?40:tr==='gold'?22:12,tr==='god'?['✨','🌟','🪙','🎆']:['✨','⭐'],tr==='god'?240:140)},680)}
+function endRun(victory){S.victory=victory;S.cleared=victory?10:S.wave-1;S.incense=Math.round((S.cleared*10+(victory?50:0))*SM_()*(TL()>=3?1.1:1));{const r=META.lv[S.lvl]||{b:0,w:0},nx=LVS[LVS.findIndex(L=>L.k===S.lvl)+1];r.b=Math.max(r.b,S.cleared);S.newUnlock=victory&&!r.w&&nx?nx.k:null;if(victory)r.w=1;META.lv[S.lvl]=r}S.xpGain=0;S.lvUps=[];if(victory&&TL()<MAXTL){S.xpGain=lvXp(LV_[S.lvl]);META.xp+=S.xpGain;while(TL()<MAXTL&&META.xp>=XPN(TL())){META.xp-=XPN(TL());META.tl=TL()+1;S.lvUps.push(TL());addLog('廟埕升到 Lv'+TL()+'：'+perkTxt(TL()))}}META.inc+=S.incense;S.coins=Math.round(((S.coinE||0)+(victory?50:0))*SM_());META.gold+=S.coins;META.best=Math.max(META.best,S.cleared);S.newDmg=S.rdT>META.bestDmg&&S.rdT>0;if(S.newDmg)META.bestDmg=Math.round(S.rdT);
+META.hist.unshift({g:S.god,s:gs(),w:S.cleared,d:Math.round(S.rdT),win:victory,t:Date.now()});META.hist=META.hist.slice(0,10);save();S.phase='end';render();if(victory){snd('gong');setTimeout(()=>burst('.big',36,['🎉','🪙','✨','🧧'],220),200)}}
+function startPick(){S.picks=0;S.foe=enemy(S.wave);S.fb=null;S.B=null;offer();S.phase='pick'}
+function goHome(){setS({phase:'home',army:[],log:[],god:null,foe:null,wave:1,gold:0,grudge:0,ward:0,packRes:null,confirmReset:false});render()}
+
+export {mult, LTH, EHP, EAT, SM_, offer, perWave, rcost, addLog, power, income, odds, newRun, cap, sellV, merge, sell, finish, lvt, byId, lab, canMerge, hasMate, mkUnits, units, doThrow, endRun, startPick, goHome};
