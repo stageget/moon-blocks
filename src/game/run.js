@@ -14,9 +14,9 @@ import {render} from '../ui/render.js';
 // 品質倍率：合成過的兵將用 tm（兩支品質倍率的平均），沒合成過的用品質本身的倍率
 const tmOf=u=>u.tm||TIERS[u.tier].m,mult=u=>tmOf(u)*LV[u.lv||1];
 const LTH=k=>themeOf(k);
-// 每波小怪數量（第 1 波 12 隻，第 10 波 48 隻）；數量多，所以單隻小怪的血量、攻擊用 MOB 打折
-const MOB={hp:.45,atk:.6,coin:.5,leak:.5};
-function waveList(w){const n=8+4*w,L=[],W=LTH(S.lvl).w,ks=Object.keys(W),tot=ks.reduce((s,k)=>s+W[k],0);for(let i=0;i<n;i++){let x=Math.random()*tot,k=ks[0];for(const q of ks){x-=W[q];if(x<=0){k=q;break}}L.push(k)}if(w===5)L.splice(Math.floor(n*.6),0,bossOf(S.lvl));if(w===10)L.push(bossOf(S.lvl));return L}
+// 每波小怪數量（第 1 波 18 隻，第 10 波 72 隻）；數量多，所以單隻小怪的血量、攻擊、金幣、漏怪傷害用 MOB 打折
+const MOB={hp:.3,atk:.4,coin:1/3,leak:1/3};
+function waveList(w){const n=12+6*w,L=[],W=LTH(S.lvl).w,ks=Object.keys(W),tot=ks.reduce((s,k)=>s+W[k],0);for(let i=0;i<n;i++){let x=Math.random()*tot,k=ks[0];for(const q of ks){x-=W[q];if(x<=0){k=q;break}}L.push(k)}if(w===5)L.splice(Math.floor(n*.6),0,bossOf(S.lvl));if(w===10)L.push(bossOf(S.lvl));return L}
 function enemy(w){const boss=w===5||w===10;return{boss,name:w===5||w===10?EN[bossOf(S.lvl)].n:'妖群',list:waveList(w)}}
 const EHP=w=>(7+w*w*.9+w*3)*SM_()*SCALE,EAT=w=>(1.5+w*.8)*SM_()*SCALE;
 const SM_=()=>(LV_[S.lvl]||LVS[0]).m;

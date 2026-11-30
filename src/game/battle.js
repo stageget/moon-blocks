@@ -47,7 +47,7 @@ B.fx.push({k:'b',x:u.x,lat:u.lat,x2:Math.min(1060,u.x+u.rng),l2:tg.lat,t:0,life:
 const TR=.34;
 function taunter(x,l,not){let b=null;for(const u of S.B.us)if(u.tt&&u!==not&&u.hp>0&&Math.abs(u.x-x)<=140&&Math.abs(u.lat-l)<=TR&&(!b||Math.abs(u.lat-l)<Math.abs(b.lat-l)))b=u;return b}
 function tick(dt){const B=S.B,g=B.god;B.t+=dt;B.skG=Math.max(0,B.skG-dt);
-if(B.q.length){B.spawnT-=dt;if(B.spawnT<=0){spawnE(B.q.shift());B.spawnT=Math.max(.25,.6-S.wave*.03)}}
+if(B.q.length){B.spawnT-=dt;if(B.spawnT<=0){spawnE(B.q.shift());B.spawnT=Math.max(.17,.4-S.wave*.02)}}
 for(const e of B.es){if(e.dead){e.dieT-=dt;continue}e.hitT=Math.max(0,e.hitT-dt);
 if(e.boss){e.sk+=dt;if(e.k==='魈'&&e.sk>=4){e.sk=0;B.us.filter(u=>u.hp>0&&u.x===FX).forEach(u=>hurt(u,e.atk*.4));addFx({k:'r',x:FX+20,lat:.5,rad:200,col:'#ff6a4a',life:.5});quake();B.line='山魈頭目重擊前排！'}
 if(e.k==='虎'&&e.sk>=5){e.sk=0;const back=B.us.filter(u=>u.hp>0&&u.x===BX),tg=back.length?rnd(back):null;if(tg&&e.tg!==tg){if(e.tg&&e.tg!==g&&e.tg.eng)e.tg.eng--;e.tg=tg;tg.eng++;e.txp=tg.x+30;e.tlat=tg.lat;hurt(tg,e.atk*1.5);B.line='虎姑婆撲向後排的'+tg.a.n+'！';quake()}}
