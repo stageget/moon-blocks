@@ -12,7 +12,10 @@ const THEMES=[{t:'小妖成群',w:{妖:.55,狐:.15,蛇:.15,殭:.15},w0:{妖:.55,
 {t:'百鬼夜行',w:{狐:.25,水:.25,飛:.25,殭:.25},tip:'各種妖怪都有，前排、遠程、範圍都要顧到',rec:['坦','射','法']}];
 // 每關一隻 BOSS：第 5 波先出弱化版，第 10 波出完整版；每章第 10 關固定年獸
 const BOSSES=['魈','虎','王','魔'],bossOf=k=>{const L=LV_[k]||LVS[0];return L.i===10?'年':BOSSES[(L.i-1+L.c)%BOSSES.length]};
-const themeOf=k=>{const L=LV_[k]||LVS[0],th=THEMES[(L.i-1+L.c*3)%THEMES.length];return L.c===0&&L.i<=3&&th.w0?{...th,w:th.w0}:th};
+// 推薦職業依這關實際出現的怪物算：每種怪有剋它的職業，依出現比例加分（BOSS 算 0.35），取前 3 名
+const CTR={妖:['法'],狐:['射'],水:['戰'],飛:['射','法'],殭:['坦'],蛇:['輔'],魈:['坦'],虎:['輔'],王:['法'],魔:['輔'],年:['戰']};
+const recOf=(w,b)=>{const sc={};const add=(k,v)=>CTR[k].forEach(r=>sc[r]=(sc[r]||0)+v/CTR[k].length);Object.keys(w).forEach(k=>add(k,w[k]));add(b,.35);return Object.keys(sc).sort((a,b)=>sc[b]-sc[a]).slice(0,3)};
+const themeOf=k=>{const L=LV_[k]||LVS[0],t0=THEMES[(L.i-1+L.c*3)%THEMES.length],th=L.c===0&&L.i<=3&&t0.w0?{...t0,w:t0.w0}:t0;return {...th,rec:recOf(th.w,bossOf(k))}};
 const foesOf=k=>{const w=themeOf(k).w;return Object.keys(w).sort((a,b)=>w[b]-w[a])};
 
 export {EN, THEMES, bossOf, foesOf, themeOf};
