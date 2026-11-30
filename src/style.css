@@ -501,3 +501,4 @@ button.gcard:hover,button.gcard:focus-visible{transform:translateY(-6px);box-sha
 .swapfx .spr{width:48px;height:50px}.swapfx i{font-style:normal;font-weight:900;font-size:13px}.swapfx .sb i{color:#b3201f}
 .swapfx .arr{font-size:24px;color:#b3201f;animation:swapArr 1s ease-in-out infinite}
 @keyframes swapIn{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}@keyframes swapArr{50%{transform:translateX(4px)}}
+.stbl .bk{color:#2f7d4f;font-weight:700;white-space:nowrap}

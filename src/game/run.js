@@ -28,7 +28,7 @@ const rcost=()=>S.god==='土地公'&&gs()>=2?5:10;
 function addLog(t){S.log.unshift(t);if(S.log.length>50)S.log.pop()}
 function power(roll){const g=G(),gm=SM[gs()];let atk=g?g.a*gm:4*SCALE,hp=g?g.h*gm:15*SCALE,am=1,hm=1;const gk=1.2+.1*(gs()-1);const parts=[{k:'god',v:atk,hv:hp}];const cnt={};S.army.forEach(u=>cnt[u.t]=(cnt[u.t]||0)+1);
 S.army.forEach((u,i)=>{const m=mult(u);let k=1;if(S.god==='關公'&&u.t==='戰')k*=gk+.1;if(S.god==='月老'&&cnt[u.t]>=2)k*=gk;if(S.god==='三太子'&&(u.t==='射'||u.t==='法'))k*=gk;
-const a=u.sp==='rand'?(roll?Math.random()*18*SCALE:9*SCALE):u.a;atk+=a*m*k;parts.push({k:u.id,v:a*m*k,hv:u.h*m*k});hp+=u.h*m*k;if(u.sp==='atk10')am+=.1;if(u.sp==='hp15')hm+=.15});
+const a=u.sp==='rand'?(roll?Math.random()*18*SCALE:9*SCALE):u.a;atk+=a*m*k;parts.push({k:u.id,v:a*m*k,hv:u.h*m*k,ba:a*m,bh:u.h*m,kk:k});hp+=u.h*m*k;if(u.sp==='atk10')am+=.1;if(u.sp==='hp15')hm+=.15});
 return{atk:Math.max(1,Math.round(atk*am)),hp:Math.max(1,Math.round(hp*hm)),parts,am,hm}}
 function income(){return S.army.reduce((s,u)=>s+(u.g?Math.round(u.g*mult(u)):0),0)}
 // 借運：陣容裡有借運、而且香油錢夠付時，這一擲聖筊機率提高（從陰筊、笑筊各扣一些）
@@ -51,7 +51,10 @@ const byId=k=>S.army.find(u=>String(u.id)===String(k));
 const lab=k=>{if(k==='god')return S.god+stars(gs())+'（廟）';const u=byId(k);return u?u.n+'・'+lvt(u)+TIERS[u.tier].l:(S.gone[k]||'已離隊');};
 const canMerge=(a,b)=>!!(a&&b&&a!==b&&a.n===b.n&&(a.lv||1)===(b.lv||1)&&(a.lv||1)<3),hasMate=a=>S.army.some(b=>canMerge(a,b));
 const lab2=k=>k==='god'?S.god:(byId(k)||{n:'?'}).n;
-function mkUnits(p){return p.parts.map(x=>{const g=x.k==='god',mh=Math.max(1,Math.round(x.hv*(g?TEMPLE*(1+.1*(TL()-1)):RH[byId(x.k).t])*p.hm));return{k:x.k,atk:Math.max(0,x.v*p.am),hp:mh,mh,pos:g?'t':byId(x.k).pos}})}
+// brk：戰鬥中點兵將時顯示「本身數值＋各項加成」（主神被動、燈籠攻擊、平安符生命）
+function mkUnits(p){return p.parts.map(x=>{const g=x.k==='god',rh=g?TEMPLE*(1+.1*(TL()-1)):RH[byId(x.k).t],mh=Math.max(1,Math.round(x.hv*rh*p.hm));let brk=null;
+ if(!g){const kk=x.kk||1,ga=x.ba*(kk-1),gh=x.bh*rh*(kk-1);brk={a:[x.ba,[[S.god,ga],['燈籠',x.v*(p.am-1)]].filter(q=>q[1]>.05)],h:[x.bh*rh,[[S.god,gh],['平安符',x.hv*rh*(p.hm-1)]].filter(q=>q[1]>.5)]}}
+ return{k:x.k,atk:Math.max(0,x.v*p.am),hp:mh,mh,pos:g?'t':byId(x.k).pos,brk}})}
 function units(){if(S.fb&&S.fb.us)return S.fb.us;return mkUnits(power(false))}
 function doThrow(){snd('clack');const L=luckOf();let r=toss(),ward=false;if(L&&L.on){S.gold-=L.c;S.luckPaid=L.c}else S.luckPaid=0;if(r==='陰'&&S.ward>0){S.ward--;ward=true;r=toss()}
 S.bless=false;S.lastRes=r;S.anim=true;const c=S.cur;let sub;
