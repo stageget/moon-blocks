@@ -4,7 +4,7 @@ import {$} from '../core/util.js';
 import {CSM, POOL_N, ROLE, mgOf, rgOf} from '../data/cards.js';
 import {EN} from '../data/enemies.js';
 import {BX, FX, TX, skFxOf} from '../game/battle.js';
-import {draw} from '../game/draw.js';
+import {ATK_T, draw} from '../game/draw.js';
 
 const unit=(n,x,lat,k)=>{const a={...POOL_N[n],tier:'norm',lv:1},R=ROLE[a.t];return{k,a,R,x,lat,hp:100,mh:100,atk:1,atkT:0,hitT:0,rng:rgOf(a)}};
 const foe=(k,x,lat)=>({k,E:EN[k],x,lat,hp:1,mh:1,dead:false,dieT:0,boss:!!EN[k].boss,fly:!!EN[k].fly,tg:null,hitT:0});
@@ -29,12 +29,12 @@ function unitDemo(n,lv){const p=POOL_N[n],a={...p,tier:'norm',lv:1},R=ROLE[p.t],
  const hit=(e,v)=>{if(e.dead)return;e.hp-=v;e.hitT=.15;num(e,v);if(e.hp<=0){e.dead=true;e.dieT=.5}};
  const KS=['妖','狐','水','飛'];let ki=0,last=0;
  const loop=ts=>{if(!document.body.contains(cv)||S.modal!=='unitfx')return;const dt=last?Math.min(.05,(ts-last)/1000):0;last=ts;B.t+=dt;
-  B.sp-=dt;if(B.sp<=0&&B.es.filter(e=>!e.dead).length<5){B.sp=1.1;const k=KS[ki++%KS.length];B.es.push({...foe(k,1060,.25+Math.random()*.5),hp:atk*3,mh:atk*3})}
+  B.sp-=dt;if(B.sp<=0&&B.es.filter(e=>!e.dead).length<5){B.sp=1.1;const k=KS[ki++%KS.length];B.es.push({...foe(k,Math.min(1060,me.x+me.rng+260),.25+Math.random()*.5),hp:atk*3,mh:atk*3})}
   for(const e of B.es){e.hitT=Math.max(0,e.hitT-dt);if(e.dead){e.dieT-=dt;continue}const stop=me.x+(R.mel?40:90);if(e.x>stop)e.x-=(e.k==='狐'?150:e.k==='水'?60:100)*dt}
   B.es=B.es.filter(e=>!e.dead||e.dieT>0);me.atkT=Math.max(0,me.atkT-dt);if(ally){ally.hitT=Math.max(0,ally.hitT-dt);ally.hp=Math.max(10,ally.hp-6*dt)}
-  B.cd-=dt;if(B.cd<=0){if(heal){if(ally){const h=20+ally.mh*.6;ally.hp=Math.min(ally.mh,ally.hp+h);num(ally,h,'#7dff9c');me.atkT=.2}B.cd=3}
+  B.cd-=dt;if(B.cd<=0){if(heal){if(ally){const h=20+ally.mh*.6;ally.hp=Math.min(ally.mh,ally.hp+h);num(ally,h,'#7dff9c');me.atkT=ATK_T}B.cd=3}
    else{let tg=null;for(const e of B.es)if(!e.dead&&e.x<=me.x+me.rng+(R.mel?30:0)&&(!tg||e.x<tg.x))tg=e;
-    if(tg){B.cd=R.cd;me.atkT=.2;if(mg&&mg.m==='chain'){const pts=[{x:me.x,lat:me.lat},{x:tg.x,lat:tg.lat}],hs=[tg];let v=atk;hit(tg,v);for(const e of B.es)if(hs.length<mg.n&&!e.dead&&!hs.includes(e)){v*=.85;hit(e,v);hs.push(e);pts.push({x:e.x,lat:e.lat})}add({k:'z',pts,life:.28,x:tg.x,lat:tg.lat})}
+    if(tg){B.cd=R.cd;me.atkT=ATK_T;if(mg&&mg.m==='chain'){const pts=[{x:me.x,lat:me.lat},{x:tg.x,lat:tg.lat}],hs=[tg];let v=atk;hit(tg,v);for(const e of B.es)if(hs.length<mg.n&&!e.dead&&!hs.includes(e)){v*=.85;hit(e,v);hs.push(e);pts.push({x:e.x,lat:e.lat})}add({k:'z',pts,life:.28,x:tg.x,lat:tg.lat})}
      else if(mg){B.pr.push({x:me.x,lat:me.lat,t:tg,tx:tg.x,tl:tg.lat,d:atk,ty:'orb',mg})}else if(R.proj){B.pr.push({x:me.x,lat:me.lat,t:tg,tx:tg.x,tl:tg.lat,d:atk,ty:R.proj})}else hit(tg,atk)}else B.cd=.2}}
   for(const pr of B.pr){if(!pr.t.dead){pr.tx=pr.t.x;pr.tl=pr.t.lat}const dx=pr.tx-pr.x,dl=(pr.tl-pr.lat)*240,ds=Math.hypot(dx,dl),st=(pr.ty==='orb'?650:950)*dt;
    if(ds<=st){pr.done=true;if(pr.mg){const row=B.es.filter(e=>!e.dead&&Math.abs(e.x-pr.tx)<=110&&Math.abs(e.lat-pr.tl)<=.25).slice(0,pr.mg.n||3);row.forEach(e=>hit(e,pr.d));add({k:'r',x:pr.tx,lat:pr.tl,rad:110,col:'#c79bff',life:.35})}else hit(pr.t,pr.d)}else{pr.x+=dx/ds*st;pr.lat+=dl/ds*st/240}}

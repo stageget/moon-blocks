@@ -4,7 +4,7 @@ import {LITE, S, gs} from '../core/state.js';
 import {$, nf, rnd} from '../core/util.js';
 import {SCALE, ROLE, mgOf, rgOf} from '../data/cards.js';
 import {EN} from '../data/enemies.js';
-import {draw} from './draw.js';
+import {ATK_T, draw} from './draw.js';
 import {EAT, EHP, MOB, SM_, addLog, byId, income, mkUnits, power} from './run.js';
 import {burst, quake} from '../ui/fx.js';
 import {dmgBody} from '../ui/parts.js';
@@ -63,8 +63,8 @@ B.es=B.es.filter(e=>!e.dead||e.dieT>0);
 for(const u of B.us){if(u.hp<=0)continue;u.atkT=Math.max(0,u.atkT-dt);u.hitT=Math.max(0,u.hitT-dt);if(u.psn>0){u.psn-=dt;hurt(u,u.pd*dt,1);if(u.hp<=0)continue}if(u.dz>0){u.dz-=dt;continue}u.cd-=dt;if(u.cd>0)continue;
 if(u.heal){let tg=g.hp>0&&g.hp<g.mh?g:null;for(const v of B.us)if(v.hp>0&&v.hp<v.mh&&(!tg||v.hp/v.mh<tg.hp/tg.mh))tg=v;if(tg){const h=2*SCALE+u.mh*.6;tg.hp=Math.min(tg.mh,tg.hp+h);addFx({k:'n',x:tg.x,lat:tg.lat,txt:'+'+nf(h),col:'#7dff9c'})}u.cd=3;continue}
 if(u.atk<.5){u.cd=1;continue}
-if(u.R.mel){let tg=B.es.find(e=>!e.dead&&e.tg===u)||lead(e=>!e.fly&&e.x<=u.x+u.rng&&Math.abs(e.lat-u.lat)<.4);if(tg){dmgE(tg,u.atk,u.k);u.atkT=.2;addFx({k:'s',x:tg.x,lat:tg.lat,life:.2});u.cd=u.R.cd}else u.cd=.15}
-else{const tg=lead(e=>e.x<=u.x+u.rng);if(tg){const mg=u.mg?{...u.mg,n:u.mg.n||1+Math.floor(Math.random()*5)}:null;if(mg&&mg.m!=='blast')magic(u,tg,mg);else B.pr.push({x:u.x,lat:u.lat,t:tg,tx:tg.x,tl:tg.lat,d:u.atk,k:u.k,ty:mg?'orb':u.R.proj,mg});u.atkT=.2;u.cd=u.R.cd}else u.cd=.15}}
+if(u.R.mel){let tg=B.es.find(e=>!e.dead&&e.tg===u)||lead(e=>!e.fly&&e.x<=u.x+u.rng&&Math.abs(e.lat-u.lat)<.4);if(tg){dmgE(tg,u.atk,u.k);u.atkT=ATK_T;addFx({k:'s',x:tg.x,lat:tg.lat,life:.2});u.cd=u.R.cd}else u.cd=.15}
+else{const tg=lead(e=>e.x<=u.x+u.rng);if(tg){const mg=u.mg?{...u.mg,n:u.mg.n||1+Math.floor(Math.random()*5)}:null;if(mg&&mg.m!=='blast')magic(u,tg,mg);else B.pr.push({x:u.x,lat:u.lat,t:tg,tx:tg.x,tl:tg.lat,d:u.atk,k:u.k,ty:mg?'orb':u.R.proj,mg});u.atkT=ATK_T;u.cd=u.R.cd}else u.cd=.15}}
 if(g.hp>0){g.hitT=Math.max(0,g.hitT-dt);g.cd-=dt;if(g.cd<=0){const tg=lead(e=>e.x<=TX+640);if(tg){B.pr.push({x:TX+30,lat:.5,t:tg,tx:tg.x,tl:tg.lat,d:g.atk,k:'god',ty:'gold',aoe:0});g.cd=1.2}else g.cd=.2}B.skT+=dt;if(B.skT>=8){B.skT=0;skill()}}
 for(const pr of B.pr){if(!pr.t.dead){pr.tx=pr.t.x;pr.tl=pr.t.lat}const dx=pr.tx-pr.x,dl=(pr.tl-pr.lat)*240,ds=Math.hypot(dx,dl),st=(pr.ty==='orb'?650:950)*dt;
 if(ds<=st){pr.done=true;if(pr.mg){const r=pr.mg.r||110;near(pr.tx,pr.tl,r,pr.mg.n,pr.t.dead?null:pr.t).forEach(e=>dmgE(e,pr.d,pr.k));addFx({k:'r',x:pr.tx,lat:pr.tl,rad:r,col:'#c79bff',life:.35})}else if(!pr.t.dead)dmgE(pr.t,pr.d,pr.k)}else{pr.x+=dx/ds*st;pr.lat+=dl/ds*st/240}}
