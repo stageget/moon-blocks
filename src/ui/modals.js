@@ -4,7 +4,7 @@ import {nf, stars} from '../core/util.js';
 import {DRAW1, DRAW10, ccost, CCOST, CNEED, CSM, LVN, POOL_N, RL, ROLE, TC, TIERS, TN, aDesc, rgOf} from '../data/cards.js';
 import {EAT, EHP, LTH, MOB, luckOf, odds, rcost} from '../game/run.js';
 import {foeArt} from '../art/foes.js';
-import {chOf, enName, EN, bossOf, foesOf, tipsOf} from '../data/enemies.js';
+import {chOf, enName, rideOf, EN, bossOf, foesOf, tipsOf} from '../data/enemies.js';
 import {CH, LV_, lvName, lvOpen, lvRec, lvXp, perkTxt} from '../data/levels.js';
 import {GCOST, GODS} from '../data/gods.js';
 import {SKN} from '../game/battle.js';
@@ -28,7 +28,7 @@ odds:()=>{const o=odds(),pc=x=>Math.round(x*100)+'%',ex=[];if(S.bless)ex.push('�
 unit:()=>'<div id="unitbox">'+unitBody()+'</div>',
 godfx:()=>{const g=GODS.find(x=>x.n===S.mgod);if(!g)return '';const s=META.st[g.n]||1;return '<h3>'+g.n+'・神威「'+SKN[g.n]+'」</h3><div class="demo"><canvas id="demo"></canvas></div><p class="note" style="text-align:center">'+g.sk[Math.min(2,s-1)]+'</p>'},
 unitfx:()=>{const u=S.mufx;if(!u)return '';const p=POOL_N[u.n];return '<h3>'+u.n+'・試看</h3><div class="demo"><canvas id="demo"></canvas></div><p class="note" style="text-align:center">'+TN[p.t]+'・攻擊範圍：'+aDesc(p)+' / '+RL(rgOf(p))+'</p><div class="mcol"><button class="b alt" data-act="unitback">← 返回詳情</button></div>'},
-foes:()=>{const w=S.wave||1,k=S.lvl,ch=chOf(k),row=(x,b)=>{const E=EN[x],cap=b&&w<10,hp=EHP(w)*(b?(cap?Math.min(E.hp,10):E.hp):E.hp*MOB.hp),at=EAT(w)*(b?(cap?Math.min(E.atk,2):E.atk):E.atk*MOB.atk);return '<div class="frow'+(b?' bs':'')+'"><span class="fpic">'+foeArt(x,ch)+'</span><div class="finfo"><b>'+enName(x,ch)+(b?' <i>BOSS</i>':'')+'</b><span class="fst">血量 '+nf(hp)+'・攻擊 '+nf(at)+(E.spd>=70?'・很快':E.spd<=30?'・很慢':'')+'</span><span class="ftp">'+E.tp.replace(E.n,enName(x,ch))+'</span></div></div>'};
+foes:()=>{const w=S.wave||1,k=S.lvl,ch=chOf(k),row=(x,b)=>{const E=EN[x],cap=b&&w<10,hp=EHP(w)*(b?(cap?Math.min(E.hp,10):E.hp):E.hp*MOB.hp),at=EAT(w)*(b?(cap?Math.min(E.atk,2):E.atk):E.atk*MOB.atk);return '<div class="frow'+(b?' bs':'')+'"><span class="fpic">'+foeArt(x,ch)+'</span><div class="finfo"><b>'+enName(x,ch)+(b?' <i>BOSS</i>':'')+'</b><span class="fst">血量 '+nf(hp)+'・攻擊 '+nf(at)+(rideOf(x,ch)?'・騎車超快':E.spd>=70?'・很快':E.spd<=30?'・很慢':'')+'</span><span class="ftp">'+E.tp.replace(E.n,enName(x,ch))+(rideOf(x,ch)?'；騎機車衝很快，第一次被打中就會摔車變慢':'')+'</span></div></div>'};
  return '<h3>👹 這關的妖怪</h3><p class="note" style="text-align:center">數值是第 '+w+' 波的強度'+(w<10?'；BOSS 第 5 波是弱化版，第 10 波是完整版':'')+'</p><div class="flist">'+foesOf(k).map(x=>row(x)).join('')+row(bossOf(k),1)+'</div>'},
 dmg:()=>'<h3>📊 傷害統計</h3><div id="dmgbox">'+dmgBody()+'</div>',
 help:()=>'<h3>❓ 玩法</h3><p class="note">廟埕中間由左到右是一關一關的關卡（◀ ▶ 可以翻頁），每關 10 波，打通才會解鎖下一關；每關有 4 種小怪和 1 隻 BOSS，BOSS 第 5 波先出弱化版、第 10 波出完整版。</p><p class="note">在「求籤」花香火抽兵將籤，收集越多、組合越多。出征前從籤譜挑 4 支籤放進籤筒，這一局只會抽到籤筒裡的籤。重複抽到的籤會變成碎片，碎片湊滿再花金幣就能升星，數值永久提升。</p><p class="note">🧧 香油錢：只在這一局裡用（重抽、免陰筊、加持筊），局結束就歸零。🪔 香火：局結束依守住的波數給，用來求籤。🪙 金幣：戰鬥中打倒妖怪（BOSS 給更多）、守住每一波都會累積，局結束帶回，用來幫籤升星（最高 ★5，中籤從 ★2 的 '+CCOST[1]+' 到 ★5 的 '+CCOST[4]+'，上上籤 ×2、上籤和下下籤 ×1.5）和神明升階（二階 '+GCOST[1]+'、三階 '+GCOST[2]+'）。</p>'+'<p class="note">打完一局帶回香火，在這裡求籤、湊碎片、花金幣幫兵將升星和神明升階，準備好再出發。升階會提高神明本身的攻擊和血量（二階 ×1.3、三階 ×1.7），也會強化祂的規則。</p><p class="note">只有過關才拿得到廟埕經驗（第一關 +100、第二關 +200）。打不過時，用香火多求幾支籤、用金幣幫兵將和神明升級再來。每升一級廟的血量 +10%。</p><p class="note">神明和兵將籤在同一個「求籤」裡：神明只有 2.5% 的機率，但誠心值每求一次 +1，滿 40 必定請到神明。一開始只有土地公坐鎮。</p>'};
