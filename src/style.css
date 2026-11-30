@@ -477,3 +477,8 @@ button.gcard:hover,button.gcard:focus-visible{transform:translateY(-6px);box-sha
 .fb small{font:700 10px/1 sans-serif;color:#f3dcc0}.fb:active{transform:translateY(2px);box-shadow:none}
 .bhud{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .demo{position:relative;width:100%;aspect-ratio:3/4;max-height:56vh;margin:6px auto 8px;border-radius:12px;overflow:hidden;border:2px solid #c99a4b}.demo canvas{display:block;width:100%;height:100%}
+/* 怪物資訊 */
+.flist{display:grid;gap:6px;margin-top:6px}.frow{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:12px;background:#fffaf0;border:1px solid #ecd9b0}
+.frow.bs{background:#ffece6;border-color:#e8a08a}.fpic svg{width:46px;height:46px;display:block}.finfo{display:grid;gap:1px;min-width:0}
+.finfo b{font:900 15px "Noto Serif TC",serif;color:#3b1d0a}.finfo b i{font-style:normal;font-size:10px;padding:1px 5px;border-radius:4px;background:#c0392b;color:#fff;vertical-align:2px}
+.fst{font-size:12.5px;font-weight:800;color:#7a4a1a}.ftp{font-size:12px;color:#5a3a20;line-height:1.4}
