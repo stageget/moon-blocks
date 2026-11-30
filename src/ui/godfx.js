@@ -31,7 +31,7 @@ function unitDemo(n,lv){const p=POOL_N[n],a={...p,tier:'norm',lv:1},R=ROLE[p.t],
  const KS=['妖','狐','水','飛'];let ki=0,last=0;
  const loop=ts=>{if(!document.body.contains(cv)||S.modal!=='unitfx')return;const dt=last?Math.min(.05,(ts-last)/1000):0;last=ts;B.t+=dt;
   B.sp-=dt;if(B.sp<=0&&B.es.filter(e=>!e.dead).length<5){B.sp=1.1;const k=KS[ki++%KS.length];B.es.push({...foe(k,Math.min(1060,me.x+me.rng+260),.25+Math.random()*.5),hp:atk*3,mh:atk*3})}
-  for(const e of B.es){e.hitT=Math.max(0,e.hitT-dt);if(e.cur>0)e.cur-=dt;if(e.slw>0)e.slw-=dt;if(e.dead){e.dieT-=dt;continue}if(e.stun>0){e.stun-=dt;continue}const stop=me.x+(R.mel?40:90);if(e.x>stop)e.x-=(e.k==='狐'?150:e.k==='水'?60:100)*dt*(e.slw>0?.5:1)}
+  for(const e of B.es){e.hitT=Math.max(0,e.hitT-dt);if(e.cur>0)e.cur-=dt;if(e.slw>0)e.slw-=dt;if(e.dead){e.dieT-=dt;continue}if(e.kbT>0){e.x+=e.kbD*Math.min(dt,e.kbT)/.25;e.kbT-=dt}if(e.stun>0){e.stun-=dt;continue}const stop=me.x+(R.mel?40:90);if(e.x>stop)e.x-=(e.k==='狐'?150:e.k==='水'?60:100)*dt*(e.slw>0?.5:1)}
   B.es=B.es.filter(e=>!e.dead||e.dieT>0);me.atkT=Math.max(0,me.atkT-dt);if(ally){ally.hitT=Math.max(0,ally.hitT-dt);ally.hp=Math.max(10,ally.hp-6*dt)}
   if(ss==='bell'){bellT-=dt;if(bellT<=0){bellT=4;me.sh=me.mh*.4;add({k:'bell',x:me.x,lat:me.lat,life:.8})}if(me.sh>0)me.sh=Math.max(0,me.sh-me.mh*.2*dt)}
   B.cd-=dt;if(B.cd<=0){if(heal){if(ally){const h=20+ally.mh*.6;ally.hp=Math.min(ally.mh,ally.hp+h);num(ally,h,'#7dff9c');me.atkT=ATK_T}B.cd=3}
@@ -43,7 +43,7 @@ function unitDemo(n,lv){const p=POOL_N[n],a={...p,tier:'norm',lv:1},R=ROLE[p.t],
      else if(k==='stun'){tg.stun=1.5;hit(tg,atk*.6);add({k:'n',x:tg.x,lat:tg.lat,txt:'定！',col:'#ffe14f',big:1})}
      else{hit(tg,atk*3);add({k:'bolt',x:tg.x,lat:tg.lat,rad:40,life:.4,z:Math.random()})}}
     else if(ss==='thunder'){strike(tg.x,tg.lat,SSV.thunder.r[0]);if(++tc%3===0){const al=B.es.filter(e=>!e.dead);for(let i=0;i<SSV.thunder.bolts[0]&&al.length;i++){const e=al[Math.floor(Math.random()*al.length)];strike(e.x,e.lat,SSV.thunder.r[0]*.7)}}}
-     else if(ss==='pierce'){const hs=[tg,...B.es.filter(e=>e!==tg&&!e.dead&&e.x>=tg.x&&e.x<=tg.x+140&&Math.abs(e.lat-tg.lat)<.3).sort((a,b)=>a.x-b.x)].slice(0,SSV.pierce.n[0]),far=hs[hs.length-1];hs.forEach(e=>{hit(e,atk);if(!e.dead)e.x+=SSV.pierce.kb[0]});add({k:'thr',x:me.x,lat:me.lat,x2:far.x+30,lat2:far.lat,life:.25})}
+     else if(ss==='pierce'){const hs=[tg,...B.es.filter(e=>e!==tg&&!e.dead&&e.x>=tg.x&&e.x<=tg.x+140&&Math.abs(e.lat-tg.lat)<.3).sort((a,b)=>a.x-b.x)].slice(0,SSV.pierce.n[0]),far=hs[hs.length-1];hs.forEach(e=>{hit(e,atk);if(!e.dead){e.kbD=SSV.pierce.kb[0];e.kbT=.25;e.stun=.55;add({k:'r',x:e.x,lat:e.lat,rad:45,col:'#d8c8a8',life:.4});add({k:'n',x:e.x,lat:e.lat,txt:'擊退',col:'#f3e6c8'})}});add({k:'thr',x:me.x,lat:me.lat,x2:far.x+30,lat2:far.lat,life:.25})}
      else if(ss==='crit'){const cr=Math.random()<SSV.crit.p[0];B.pr.push({x:me.x,lat:me.lat,t:tg,tx:tg.x,tl:tg.lat,d:atk*(cr?SSV.crit.m:1),ty:R.proj,crit:cr})}
      else if(mg&&mg.m==='chain'){const pts=[{x:me.x,lat:me.lat},{x:tg.x,lat:tg.lat}],hs=[tg];let v=atk;hit(tg,v);for(const e of B.es)if(hs.length<mg.n&&!e.dead&&!hs.includes(e)){v*=.85;hit(e,v);hs.push(e);pts.push({x:e.x,lat:e.lat})}add({k:'z',pts,life:.28,x:tg.x,lat:tg.lat})}
      else if(mg){B.pr.push({x:me.x,lat:me.lat,t:tg,tx:tg.x,tl:tg.lat,d:atk,ty:'orb',mg})}else if(R.proj){B.pr.push({x:me.x,lat:me.lat,t:tg,tx:tg.x,tl:tg.lat,d:atk,ty:R.proj,cur:ss==='curse'?SSV.curse.v[0]:0})}else hit(tg,atk)}else B.cd=.2}}
