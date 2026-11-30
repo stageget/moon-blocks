@@ -20,7 +20,7 @@ function waveList(w){const n=12+6*w,L=[],W=LTH(S.lvl).w,ks=Object.keys(W),tot=ks
 function enemy(w){const boss=w===5||w===10;return{boss,name:w===5||w===10?EN[bossOf(S.lvl)].n:'妖群',list:waveList(w)}}
 const EHP=w=>(7+w*w*.9+w*3)*SM_()*SCALE,EAT=w=>(1.5+w*.8)*SM_()*SCALE;
 const SM_=()=>(LV_[S.lvl]||LVS[0]).m;
-function drawOne(){const D=(S.deck&&S.deck.length?S.deck:owned()).map(n=>POOL_N[n]).filter(Boolean),W={上上:.7,中:1,下下:.8};let x=Math.random()*D.reduce((s,q)=>s+W[q.r],0),p=D[D.length-1];for(const q of D){x-=W[q.r];if(x<=0){p=q;break}}
+function drawOne(){const D=(S.deck&&S.deck.length?S.deck:owned()).map(n=>POOL_N[n]).filter(Boolean),W={上上:.7,上:.85,中:1,下:.9,下下:.8};let x=Math.random()*D.reduce((s,q)=>s+W[q.r],0),p=D[D.length-1];for(const q of D){x-=W[q.r];if(x<=0){p=q;break}}
 const st=cst(p.n),m=CSM[st];return{...p,a:p.a*m,h:p.h*m,g:p.g?p.g*m:p.g,star:st}}
 function offer(){S.offer=[drawOne(),drawOne(),drawOne()];snd('draw')}
 function perWave(){return S.god==='土地公'?(gs()>=3?4:3):2}
@@ -35,7 +35,7 @@ function odds(){let s=.5,l=.25,y=.25;if(S.bless){s=.7;l=.15;y=.15}if(S.god==='�
 function toss(){const o=odds(),x=Math.random();return x<o.s?'聖':x<o.s+o.l?'笑':'陰'}
 function newRun(k){k=LV_[k]&&lvOpen(k)?k:nextLv();setS({stage:LV_[k].c,lvl:k,phase:'god',god:null,wave:1,gold:20+(TL()>=2?10:0),grudge:0,ward:TL()>=4?1:0,bless:false,pity:false,army:[],picks:0,offer:[],cur:null,streak:0,log:[],foe:null,rd:{},rdT:0,gpos:'b',uid:0,gone:{}});render()}
 const cap=()=>8+(S.wave>=4?1:0)+(S.wave>=7?1:0);
-const sellV=u=>(u.r==='上上'?8:4)*(u.copies||1);
+const sellV=u=>({上上:8,上:6,下下:6}[u.r]||4)*(u.copies||1);
 function merge(keep,o){if((keep.lv||1)!==(o.lv||1)||(keep.lv||1)>=3)return;keep.copies=(keep.copies||1)+(o.copies||1);keep.lv=(keep.lv||1)+1;keep.tm=(tmOf(keep)+tmOf(o))/2;keep.tier=Object.keys(TIERS).reduce((b,k)=>Math.abs(TIERS[k].m-keep.tm)<Math.abs(TIERS[b].m-keep.tm)?k:b,'norm');
 const i=S.army.indexOf(o);if(i>=0)S.army.splice(i,1);addLog('「'+keep.n+'」合成 → '+LVN[keep.lv]+'・'+TIERS[keep.tier].l)}
 // 兵將已滿時的新籤：陣容有空位就自動上場
