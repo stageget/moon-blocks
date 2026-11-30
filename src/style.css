@@ -465,3 +465,5 @@ button.gcard:hover,button.gcard:focus-visible{transform:translateY(-6px);box-sha
 .sinfo2{padding:2px 10px;border-radius:999px;background:#3b1d0acc;color:#ffe08a;font-size:12px;font-weight:700}.sinfo2:active{background:#000}
 .thead{position:relative;display:flex;align-items:center;justify-content:center}.thead .oddb{position:absolute;right:0;top:50%;transform:translateY(-50%)}
 .mbox .odds{margin:6px 0 4px}
+/* 傷害統計按鈕：戰場頂部，妖怪血條右邊 */
+.bhud{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}.bhud .dmgb{order:3;width:36px;height:36px;font-size:16px}
