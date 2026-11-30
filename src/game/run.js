@@ -30,7 +30,7 @@ return{atk:Math.max(1,Math.round(atk*am)),hp:Math.max(1,Math.round(hp*hm)),parts
 function income(){return S.army.reduce((s,u)=>s+(u.g?Math.round(u.g*mult(u)):0),0)}
 function odds(){let s=.5,l=.25,y=.25;if(S.bless){s=.7;l=.15;y=.15}if(S.god==='媽祖'&&gs()>=3){s+=.05;y-=.05}const sh=Math.min(y,.08*S.army.filter(u=>u.sp==='laugh').length);return{s,l:l+sh,y:y-sh}}
 function toss(){const o=odds(),x=Math.random();return x<o.s?'聖':x<o.s+o.l?'笑':'陰'}
-function newRun(k){k=LV_[k]&&lvOpen(k)?k:nextLv();setS({stage:LV_[k].c,lvl:k,phase:'god',god:null,wave:1,gold:20+(TL()>=2?10:0),grudge:0,ward:TL()>=4?1:0,bless:false,pity:false,army:[],picks:0,offer:[],cur:null,streak:0,log:[],foe:null,rd:{},rdT:0,bd:{},bdT:0,gpos:'b',uid:0,gone:{}});render()}
+function newRun(k){k=LV_[k]&&lvOpen(k)?k:nextLv();setS({stage:LV_[k].c,lvl:k,phase:'god',god:null,wave:1,gold:20+(TL()>=2?10:0),grudge:0,ward:TL()>=4?1:0,bless:false,pity:false,army:[],picks:0,offer:[],cur:null,streak:0,log:[],foe:null,rd:{},rdT:0,gpos:'b',uid:0,gone:{}});render()}
 const cap=()=>8+(S.wave>=4?1:0)+(S.wave>=7?1:0);
 const sellV=u=>(u.r==='上上'?8:4)*(u.copies||1);
 function merge(keep,o){if((keep.lv||1)!==(o.lv||1)||(keep.lv||1)>=3)return;keep.copies=(keep.copies||1)+(o.copies||1);keep.lv=(keep.lv||1)+1;if(TIERS[o.tier].m>TIERS[keep.tier].m)keep.tier=o.tier;

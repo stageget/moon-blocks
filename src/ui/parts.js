@@ -11,7 +11,7 @@ import {CNEED, LVN, POOL, POOL_N, RL, ROLE, SP, TC, TIERS, TN, aDesc, ico, rgOf}
 import {EN} from '../data/enemies.js';
 import {SKN} from '../game/battle.js';
 import {PITY, canUp, godUp, owned} from '../game/meta.js';
-import {byId, cap, hasMate, lab, mult, sellV, units} from '../game/run.js';
+import {byId, cap, hasMate, mult, sellV, units} from '../game/run.js';
 
 function tile(n,o){const p=POOL_N[n],c=META.cards[n],lk=TL()<(p.req||0);
 if(!c)return '<button class="ctile lock r-'+p.r+'" data-act="card" data-k="'+n+'" style="--tc:'+TC[p.t]+'"><span class="cap2">'+p.r+'</span><span class="cic">'+uicon(n)+'</span><b>'+n+'</b><span class="cnt">'+(lk?'🔒 廟埕 Lv'+p.req:'未收集')+'</span></button>';
@@ -25,9 +25,9 @@ function eff(p,m){m=m||1;const s=[];if(p.a)s.push('攻 '+fmt(p.a*m));if(p.h)s.pu
 function short(u){const m=mult(u),s=[];if(u.a||u.sp==='rand')s.push('攻'+(u.sp==='rand'?'?':fmt(u.a*m)));if(u.h)s.push('血'+fmt(u.h*m));if(u.g)s.push('財+'+Math.round(u.g*m));return s.join(' ')}
 const HOW={weak:'第一擲陰筊／連擲中陰筊',norm:'聖筊後收手',mut:'第一擲笑筊（一半機率）',gold:'連兩聖筊',god:'連三聖筊／怨氣保底'};
 function ladder(c){const cur=S.tstate==='ready'?null:c.tier;return '<div class="ladder">'+['weak','norm','mut','gold','god'].map(k=>'<div class="'+(k===cur?'cur':'')+'"><span class="tier t-'+k+'">'+TIERS[k].l+' ×'+TIERS[k].m+'</span><span>'+eff(c,TIERS[k].m)+'</span><span class="how">'+HOW[k]+'</span></div>').join('')+'</div>'}
-function dmgList(n,w){const D=w?S.bd||{}:S.rd,ks=Object.keys(D).filter(k=>D[k]>0).sort((a,b)=>D[b]-D[a]).slice(0,n||8);if(!ks.length)return '';const mx=D[ks[0]];
-return '<div class="dl">'+ks.map(k=>'<div class="dr"><div class="dn"><span>'+lab(k)+'</span><span class="dv">'+nf(D[k])+'</span></div><div class="bar thin"><div style="width:'+(D[k]/mx*100)+'%;background:var(--gold)"></div></div></div>').join('')+'</div>'}
-const dmgBody=()=>'<p class="dtot">本場累積傷害 <b>'+nf(S.bdT||0)+'</b></p>'+(dmgList(12,1)||'<p class="note">這場還沒有輸出紀錄</p>');
+function dmgList(n){const D=S.rd,ks=Object.keys(D).filter(k=>D[k]>0).sort((a,b)=>D[b]-D[a]).slice(0,n||8);if(!ks.length)return '';const mx=D[ks[0]];
+return '<div class="dl">'+ks.map(k=>'<div class="dr"><div class="dn"><span>'+(k==='god'?S.god+'（廟）':k)+'</span><span class="dv">'+nf(D[k])+'</span></div><div class="bar thin"><div style="width:'+(D[k]/mx*100)+'%;background:var(--gold)"></div></div></div>').join('')+'</div>'}
+const dmgBody=()=>'<p class="dtot">本局累積傷害 <b>'+nf(S.rdT||0)+'</b></p>'+(dmgList(12)||'<p class="note">這局還沒有輸出紀錄</p>');
 function prep(){const g={};S.army.forEach(u=>{const l=u.lv||1;if(l<3)(g[u.n+'|'+l]=g[u.n+'|'+l]||[]).push(u)});const ms=Object.values(g).filter(a=>a.length>=2).map(a=>{const k=a[0],o=a[1],l=k.lv||1;return '<button class="b sm" data-act="mergeArmy" data-k="'+k.id+','+o.id+'">合成 '+k.n+'（'+LVN[l]+'＋'+LVN[l]+' → '+LVN[l+1]+'）</button>'});
 return '<div class="prep"><div class="side-l"><b>整備</b><span>兵將 '+S.army.length+' / '+cap()+(S.wave<7?'・第 '+(S.wave<4?4:7)+' 波上限 +1':'')+'</span></div>'+(ms.length?'<div class="btns">'+ms.join('')+'</div><p class="note">合成會讓兵將變強，但上場人數變少；也可以保留分開上場撐數量。</p>':'<p class="note">沒有可以合成的兵將（需要兩支同名、同階的籤：一階＋一階＝二階，二階＋二階＝三階）。</p>')+'<div class="side-l"><b>移除兵將</b><span class="note">騰出位子，退還香油錢</span></div><div class="btns">'+S.army.map(u=>'<button class="b alt sm" data-act="sellArmy" data-k="'+u.id+'">✕ '+u.n+((u.lv||1)>1?' '+LVN[u.lv]:'')+'（+'+sellV(u)+'）</button>').join('')+'</div></div>'}
 const art=(p,c)=>'<div class="art'+(c?' '+c:'')+'" style="--tc:'+TC[p.t]+'"><span class="em">'+ico(p.n)+'</span></div>';
