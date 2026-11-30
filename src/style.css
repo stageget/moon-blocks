@@ -476,3 +476,4 @@ button.gcard:hover,button.gcard:focus-visible{transform:translateY(-6px);box-sha
 .fb{width:48px;height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:12px;border:2px solid #e0a526;background:#3b1d0ae0;color:#ffe08a;font:900 16px/1 "Noto Serif TC",serif;cursor:pointer;box-shadow:0 3px 0 #2a0604}
 .fb small{font:700 10px/1 sans-serif;color:#f3dcc0}.fb:active{transform:translateY(2px);box-shadow:none}
 .bhud{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.demo{position:relative;width:100%;aspect-ratio:3/4;max-height:56vh;margin:6px auto 8px;border-radius:12px;overflow:hidden;border:2px solid #c99a4b}.demo canvas{display:block;width:100%;height:100%}

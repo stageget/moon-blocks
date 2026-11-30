@@ -22,12 +22,20 @@ function hurt(t,d,q){const B=S.B;if(t.hp<=0)return;t.hp=Math.max(0,t.hp-d);if(!q
 if(t===B.god){if(B.t-B.lastQ>.6){quake();B.lastQ=B.t}if(t.hp<=0){S.bstate='lost';B.line='廟被攻破了……'}}else if(t.hp<=0){B.es.forEach(e=>{if(e.tg===t)e.tg=null});t.eng=0;B.line=t.a.n+' 倒下了'}}
 // 神威特效：每位神明一種（sk 全畫面光芒、pl 補血光點、sl 偃月刀弧、cn 金幣、wh 風火輪、th 紅線），省電模式粒子減半
 const GCOL={媽祖:'#6fffd2',關公:'#9dff6a',土地公:'#ffd36a',三太子:'#ff7a3a',月老:'#ff5a8a'};
-function skill(){const B=S.B,g=B.god,gi=gs()-1,col=GCOL[S.god]||'#ffd36a',few=LITE?.5:1;B.skG=1;B.banner={txt:SKN[S.god]+'！',t:0,col};snd('great');addFx({k:'sk',x:TX,lat:.5,col,life:1.2});
-if(S.god==='媽祖'){const pc=[.3,.4,.5][gi];B.us.forEach(u=>{if(u.hp>0){u.hp=Math.min(u.mh,u.hp+u.mh*pc);addFx({k:'n',x:u.x,lat:u.lat,txt:'+'+nf(u.mh*pc),col:'#7dff9c'});for(let i=0;i<6*few;i++)addFx({k:'pl',x:u.x,lat:u.lat,ox:(Math.random()-.5)*40,dl:Math.random()*.4,life:1.1})}});g.hp=Math.min(g.mh,g.hp+g.mh*.1);[0,.25].forEach(dl=>addFx({k:'wv',x:TX,lat:.5,col,dl,life:1.1}));B.line='媽祖「慈航普渡」治療所有兵將'}
-else if(S.god==='關公'){const d=g.atk*[3,4,5][gi];B.es.forEach(e=>{if(!e.dead&&e.x<FX+280)dmgE(e,d,'god')});addFx({k:'sl',x:FX,lat:.5,rad:280,col,life:.6});B.es.forEach(e=>{if(!e.dead&&e.x<FX+280)addFx({k:'cut',x:e.x,lat:e.lat,life:.35,a:Math.random()*3})});B.line='關公「青龍偃月斬」橫掃前線'}
-else if(S.god==='土地公'){const n=[4,6,9][gi];S.gold+=n;addFx({k:'n',x:TX,lat:.5,txt:'🧧 +'+n,col:'#ffd36a',big:1});for(let i=0;i<26*few;i++){const a=-Math.PI/2+(Math.random()-.5)*2.2,v=160+Math.random()*220;addFx({k:'cn',x:TX,lat:.5,vx:Math.cos(a)*v,vy:Math.sin(a)*v,sp:Math.random()*8,life:1.1+Math.random()*.3})}B.line='土地公撒錢，香油錢 +'+n}
-else if(S.god==='三太子'){const d=g.atk*[2,2.5,3][gi];B.es.forEach(e=>{if(!e.dead)dmgE(e,d,'god')});[.2,.5,.8].forEach((l,i)=>addFx({k:'wh',x:TX,x1:1060,lat:l,dl:i*.08,life:.9}));B.line='三太子「風火輪」橫掃全場'}
-else if(S.god==='月老'){const pc=[.3,.45,.6][gi];B.us.forEach(u=>{if(u.hp<=0||u.atk<.5)return;const t=lead(e=>e.x<=u.x+u.rng+(u.R.mel?30:0));if(t){dmgE(t,u.atk*pc,u.k);addFx({k:'th',x:u.x,lat:u.lat,x2:t.x,lat2:t.lat,life:.9})}});for(let i=0;i<16*few;i++){const a=-Math.PI/2+(Math.random()-.5)*1.6,v=60+Math.random()*120;addFx({k:'cn',hv:1,x:TX,lat:.5,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1.2+Math.random()*.4})}B.line='月老「牽紅線」兵將同時追加攻擊'}}
+// 神威的視覺特效（戰鬥和求籤頁的神威展示共用）；要在造成傷害之前呼叫，斬痕、紅線才會對準被打的妖怪
+function skFxOf(B,god){const col=GCOL[god]||'#ffd36a',few=LITE?.5:1,add=o=>B.fx.push(Object.assign({t:0,life:.7},o)),rnd=Math.random,ld=f=>{let b=null;for(const e of B.es)if(!e.dead&&f(e)&&(!b||e.x<b.x))b=e;return b};
+B.skG=1;B.banner={txt:SKN[god]+'！',t:0,col};add({k:'sk',x:TX,lat:.5,col,life:1.2});
+if(god==='媽祖'){B.us.forEach(u=>{if(u.hp>0)for(let i=0;i<6*few;i++)add({k:'pl',x:u.x,lat:u.lat,ox:(rnd()-.5)*40,dl:rnd()*.4,life:1.1})});[0,.25].forEach(dl=>add({k:'wv',x:TX,lat:.5,col,dl,life:1.1}))}
+else if(god==='關公'){add({k:'sl',x:FX,lat:.5,rad:280,col,life:.6});B.es.forEach(e=>{if(!e.dead&&e.x<FX+280)add({k:'cut',x:e.x,lat:e.lat,life:.35,a:rnd()*3})})}
+else if(god==='土地公'){for(let i=0;i<26*few;i++){const a=-Math.PI/2+(rnd()-.5)*2.2,v=160+rnd()*220;add({k:'cn',x:TX,lat:.5,vx:Math.cos(a)*v,vy:Math.sin(a)*v,sp:rnd()*8,life:1.1+rnd()*.3})}}
+else if(god==='三太子'){[.2,.5,.8].forEach((l,i)=>add({k:'wh',x:TX,x1:1060,lat:l,dl:i*.08,life:.9}))}
+else if(god==='月老'){B.us.forEach(u=>{if(u.hp<=0||u.atk<.5)return;const tg=ld(e=>e.x<=u.x+u.rng+(u.R.mel?30:0));if(tg)add({k:'th',x:u.x,lat:u.lat,x2:tg.x,lat2:tg.lat,life:.9})});for(let i=0;i<16*few;i++){const a=-Math.PI/2+(rnd()-.5)*1.6,v=60+rnd()*120;add({k:'cn',hv:1,x:TX,lat:.5,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1.2+rnd()*.4})}}}
+function skill(){const B=S.B,g=B.god,gi=gs()-1;skFxOf(B,S.god);snd('great');
+if(S.god==='媽祖'){const pc=[.3,.4,.5][gi];B.us.forEach(u=>{if(u.hp>0){u.hp=Math.min(u.mh,u.hp+u.mh*pc);addFx({k:'n',x:u.x,lat:u.lat,txt:'+'+nf(u.mh*pc),col:'#7dff9c'})}});g.hp=Math.min(g.mh,g.hp+g.mh*.1);B.line='媽祖「慈航普渡」治療所有兵將'}
+else if(S.god==='關公'){const d=g.atk*[3,4,5][gi];B.es.forEach(e=>{if(!e.dead&&e.x<FX+280)dmgE(e,d,'god')});B.line='關公「青龍偃月斬」橫掃前線'}
+else if(S.god==='土地公'){const n=[4,6,9][gi];S.gold+=n;addFx({k:'n',x:TX,lat:.5,txt:'🧧 +'+n,col:'#ffd36a',big:1});B.line='土地公撒錢，香油錢 +'+n}
+else if(S.god==='三太子'){const d=g.atk*[2,2.5,3][gi];B.es.forEach(e=>{if(!e.dead)dmgE(e,d,'god')});B.line='三太子「風火輪」橫掃全場'}
+else if(S.god==='月老'){const pc=[.3,.45,.6][gi];B.us.forEach(u=>{if(u.hp<=0||u.atk<.5)return;const t=lead(e=>e.x<=u.x+u.rng+(u.R.mel?30:0));if(t)dmgE(t,u.atk*pc,u.k)});B.line='月老「牽紅線」兵將同時追加攻擊'}}
 const dist=(e,x,l)=>Math.hypot(e.x-x,(e.lat-l)*240);
 function near(x,l,r,n,first){const out=first?[first]:[];B_es().filter(e=>!e.dead&&e!==first&&dist(e,x,l)<=r).sort((a,b)=>dist(a,x,l)-dist(b,x,l)).slice(0,n-out.length).forEach(e=>out.push(e));return out}
 const B_es=()=>S.B.es;
@@ -73,4 +81,4 @@ render();snd('good');let last=0;
 const loop=ts=>{if(S!==run||S.phase!=='battle')return;if(last&&ts-last<1000/(LITE?20:30)-4){requestAnimationFrame(loop);return}let el=Math.min(.12,last?(ts-last)/1000:0);last=ts;if(S.modal!=='pause')while(el>0&&S.bstate==='running'){const dt=Math.min(.034,el);el-=dt;for(let i=0;i<(S.spd||1)&&S.bstate==='running';i++)tick(dt)}draw();hud();if(S.bstate==='running')requestAnimationFrame(loop);else battleEnd()};requestAnimationFrame(loop)}
 function battleEnd(){const f=S.foe;if(S.bstate==='won'){S.inc=10+S.wave*2+income();S.gold+=S.inc;S.wcoin=5+S.wave;S.coinE=(S.coinE||0)+S.wcoin;addLog('第 '+S.wave+' 波擊退'+f.name+'，香油錢 +'+S.inc);render();snd('gong');setTimeout(()=>burst('.cvwrap',22,['🧧','🪙','✨'],160),50)}else{addLog('第 '+S.wave+' 波，廟被'+f.name+'攻破');render();snd('lose');quake()}}
 
-export {TEMPLE, RH, SKN, FX, BX, TX, IMGC, TR, fight};
+export {TEMPLE, RH, SKN, FX, BX, TX, IMGC, TR, fight, skFxOf};
