@@ -3,7 +3,7 @@ import {snd} from '../audio/sfx.js';
 import {LITE, S, gs} from '../core/state.js';
 import {$, nf, rnd} from '../core/util.js';
 import {SSV, SCALE, ROLE, mgOf, rgOf} from '../data/cards.js';
-import {EN, enName, foesOf, rideOf} from '../data/enemies.js';
+import {EN, SNK, enName, foesOf, rideOf, snackOf} from '../data/enemies.js';
 import {ATK_T, draw} from './draw.js';
 import {ELITE, ENRAGE, foeAtk, foeHp, EAT, EHP, MOB, SM_, addLog, byId, income, mkUnits, power} from './run.js';
 import {burst, quake} from '../ui/fx.js';
@@ -21,6 +21,7 @@ const lead=f=>{let b=null;for(const e of S.B.es)if(!e.dead&&f(e)&&(!b||e.x<b.x))
 function addFx(o){if(o.k==='n'&&S.B.fx.length>140)return;S.B.fx.push(Object.assign({t:0,life:.7},o))}
 function spawnE(k,x){const el=k.endsWith('*');if(el)k=k.slice(0,-1);const E=EN[k],B=S.B,e={k,E,el,x:x||1060,lat:.12+Math.random()*.76,hp:foeHp(E,S.wave,el),atk:foeAtk(E,S.wave,el),spd:E.spd*(.9+Math.random()*.2),fly:!!E.fly,boss:!!E.boss,tg:null,cd:.6,hitT:0,dieT:0,dead:false,sk:0};e.mh=e.hp;{const rd=rideOf(k,S.stage);if(rd){e.ride=1;e.rdm=rd;e.spd*=rd}}if(e.boss){e.lat=.5;B.banner={txt:enName(k,S.stage)+' 出現！',t:0};B.line=enName(k,S.stage)+' 出現了！';snd('gong')}B.es.push(e)}
 function dmgE(e,d,k){const B=S.B;if(e.dead||d<=0)return;if(e.cur>0)d*=1+e.curV;if(e.ride===1&&e.hp-d>0){e.ride=0;e.spd/=e.rdm;addFx({k:'n',x:e.x,lat:e.lat,txt:'摔車！',col:'#ffcf4a',big:1});addFx({k:'bike',x:e.x+20,lat:e.lat,life:2.5,col:e.k==='狐'?'#d8261c':'#4fb3d9'})}if(e.k==='年'){const su=B.us.find(u=>String(u.k)===String(k));if(su&&su.a.n==='鞭炮')d*=3}e.hp-=d;e.hitT=.15;const su2=k==='god'?null:byId(k),nk=k==='god'?k:su2?su2.n:String(S.gone[k]||'').replace('（已移除）','')||'已離隊';S.rd[nk]=(S.rd[nk]||0)+d;S.rdT+=d;if(d>=1)addFx({k:'n',x:e.x,lat:e.lat,txt:nf(d),col:'#ffe08a',fly:e.fly,big:e.boss});if(B.t-B.lastS>.16){snd('hit');B.lastS=B.t}
+if(!e.ate&&!e.boss&&e.hp>0&&e.hp<e.mh*SNK.at&&snackOf(e.k,S.stage)){e.ate=1;e.eatT=SNK.t;addFx({k:'n',x:e.x,lat:e.lat,txt:e.k==='殭'?'吃便當…':'吃茶葉蛋…',col:'#ffe9a8'})}
 if(e.boss&&S.wave===10&&!e.enr&&e.hp>0&&e.hp<e.mh*ENRAGE.at){e.enr=1;e.spd*=ENRAGE.spd;e.atk*=ENRAGE.atk;B.banner={txt:enName(e.k,S.stage)+' 狂暴了！',t:0};B.line=enName(e.k,S.stage)+'狂暴了，叫來精英護衛！';quake();snd('gong');for(let i=0;i<ENRAGE.adds;i++)spawnE(foesOf(S.lvl)[i%4]+'*',Math.min(1060,e.x+40+i*30));B.total+=ENRAGE.adds}
 if(e.hp<=0){e.dead=true;e.dieT=.5;S.coinE=(S.coinE||0)+(e.boss?20:MOB.coin*(e.el?ELITE.coin:1));if(!e.boss){const fu=B.us.find(u=>u.hp>0&&u.a.ss==='fortune');if(fu&&Math.random()<SSV.fortune.p[(fu.a.lv||1)-1]){S.gold+=1;addFx({k:'n',x:e.x,lat:e.lat,txt:'🧧+1',col:'#ffd36a'});for(let i=0;i<3;i++){const a=-Math.PI/2+(Math.random()-.5)*1.6,v=80+Math.random()*80;addFx({k:'cn',x:e.x,lat:e.lat,vx:Math.cos(a)*v,vy:Math.sin(a)*v,sp:Math.random()*8,life:.7})}}}if(e.tg&&e.tg!==B.god&&e.tg.eng)e.tg.eng--;e.tg=null}}
 function hurt(t,d,q){const B=S.B;if(t.hp<=0)return;
@@ -56,7 +57,7 @@ function taunter(x,l,not){let b=null;for(const u of S.B.us)if(u.tt&&u!==not&&u.h
 function tick(dt){const B=S.B,g=B.god;B.t+=dt;B.skG=Math.max(0,B.skG-dt);
 if(B.q.length){if(B.gap>0){B.gap-=dt;if(B.gap>1.5&&!B.es.some(e=>!e.dead))B.gap=1.5;const s=Math.ceil(B.gap);if(s>0&&s!==B.gapS){B.gapS=s;B.line='下一批妖怪 '+s+' 秒後來襲'}if(B.gap<=0){B.banner={txt:'第'+'一二三'[B.bi-1]+'批來襲！',t:0};B.spawnT=0}}
  else{B.spawnT-=dt;if(B.spawnT<=0){spawnE(B.q.shift());B.spawnT=Math.max(.17,.4-S.wave*.02);const done=B.total-B.q.length;if(B.q.length&&B.bi<WB&&done>=Math.round(B.total*B.bi/WB)){B.bi++;B.gap=WGAP;B.gapS=0}}}}
-for(const e of B.es){if(e.cur>0)e.cur-=dt;if(e.dead){e.dieT-=dt;continue}e.hitT=Math.max(0,e.hitT-dt);if(e.slw>0)e.slw-=dt;if(e.kbT>0){e.x=Math.min(1060,e.x+e.kbD*Math.min(dt,e.kbT)/.25);e.kbT-=dt}if(e.stun>0){e.stun-=dt;continue}
+for(const e of B.es){if(e.cur>0)e.cur-=dt;if(e.dead){e.dieT-=dt;continue}e.hitT=Math.max(0,e.hitT-dt);if(e.slw>0)e.slw-=dt;if(e.kbT>0){e.x=Math.min(1060,e.x+e.kbD*Math.min(dt,e.kbT)/.25);e.kbT-=dt}if(e.eatT>0){e.eatT-=dt;if(e.eatT<=0){const h=e.mh*SNK.heal;e.hp=Math.min(e.mh,e.hp+h);addFx({k:'n',x:e.x,lat:e.lat,txt:'+'+nf(h),col:'#7dff9c'})}continue}if(e.stun>0){e.stun-=dt;continue}
 if(e.boss){e.sk+=dt;if(e.k==='魈'&&e.sk>=4){e.sk=0;B.us.filter(u=>u.hp>0&&u.x===FX).forEach(u=>hurt(u,e.atk*.4));addFx({k:'r',x:FX+20,lat:.5,rad:200,col:'#ff6a4a',life:.5});quake();B.line=enName('魈',S.stage)+'重擊前排！'}
 if(e.k==='虎'&&e.sk>=5){e.sk=0;const back=B.us.filter(u=>u.hp>0&&u.x===BX),tg=back.length?rnd(back):null;if(tg&&e.tg!==tg){if(e.tg&&e.tg!==g&&e.tg.eng)e.tg.eng--;e.tg=tg;tg.eng++;e.txp=tg.x+30;e.tlat=tg.lat;hurt(tg,e.atk*1.5);B.line=enName('虎',S.stage)+'撲向後排的'+tg.a.n+'！';quake()}}
 if(e.k==='魔'&&e.sk>=6){e.sk=0;const al=B.us.filter(u=>u.hp>0).sort(()=>Math.random()-.5).slice(0,2);al.forEach(u=>u.dz=3);if(al.length)B.line=enName('魔',S.stage)+'迷惑了'+al.map(u=>u.a.n).join('、')+'！'}

@@ -20,11 +20,14 @@ const foesOf=k=>{const w=themeOf(k).w;return Object.keys(w).sort((a,b)=>w[b]-w[a
 // 打法提示：這關每隻小怪和 BOSS 各一句
 // 章節版本：第二章（夜市）的妖怪戴上夜市小吃配件，名稱也跟著換
 const CHN=[{},{妖:'臭豆腐小妖',狐:'香腸狐精',水:'珍奶水鬼',飛:'雞排飛頭',殭:'蚵仔煎殭屍',蛇:'糖葫蘆蛇妖',虎:'雞排虎姑婆',魈:'派對山魈',王:'棉花糖妖王',魔:'氣球魔神仔',年:'面具年獸'},
- {妖:'機車小妖',狐:'飆車狐精',水:'洗車水鬼',飛:'空拍飛頭',殭:'收費殭屍',蛇:'三角錐蛇妖',虎:'貨車虎姑婆',魈:'舉車山魈',王:'跑車妖王',魔:'拖吊魔神仔',年:'塞車年獸'}];
+ {妖:'機車小妖',狐:'飆車狐精',水:'洗車水鬼',飛:'空拍飛頭',殭:'收費殭屍',蛇:'三角錐蛇妖',虎:'貨車虎姑婆',魈:'舉車山魈',王:'跑車妖王',魔:'拖吊魔神仔',年:'塞車年獸'},
+ {妖:'茶葉蛋小妖',狐:'關東煮狐精',水:'冰櫃水鬼',飛:'集點飛頭',殭:'便當殭屍',蛇:'御飯糰蛇妖',虎:'店長虎姑婆',魈:'補貨山魈',王:'咖啡妖王',魔:'福袋魔神仔',年:'排隊年獸'}];
+// 便利商店（第四章）會吃東西回血的小怪：血量低於門檻時停下來吃一口
+const SNACK={3:{殭:1,妖:1}},snackOf=(x,ch)=>!!(SNACK[ch]||{})[x],SNK={at:.3,heal:.3,t:1};
 // 停車場（第三章）騎車的小怪：跑比較快，第一次被打中會摔車變慢（RIDE 是速度倍率）
 const RIDE={2:{妖:1.6,狐:1.5}},rideOf=(x,ch)=>(RIDE[ch]||{})[x]||0;
-const enFeat=(x,ch)=>rideOf(x,ch)?'騎車很快，打中就摔車':EN[x].f;
+const enFeat=(x,ch)=>rideOf(x,ch)?'騎車很快，打中就摔車':snackOf(x,ch)?'血少會吃東西回血':EN[x].f;
 const chOf=k=>(LV_[k]||LVS[0]).c,enName=(x,ch)=>(CHN[ch]||{})[x]||EN[x].n;
-const tipsOf=k=>[...foesOf(k),bossOf(k)].map(x=>EN[x].tp.replace(EN[x].n,enName(x,chOf(k)))+(rideOf(x,chOf(k))?'；騎機車衝很快，第一次被打中就會摔車變慢，射程遠的兵將最好用':''));
+const tipsOf=k=>[...foesOf(k),bossOf(k)].map(x=>EN[x].tp.replace(EN[x].n,enName(x,chOf(k)))+(rideOf(x,chOf(k))?'；騎機車衝很快，第一次被打中就會摔車變慢，射程遠的兵將最好用':'')+(snackOf(x,chOf(k))?'；血量剩三成時會停下來吃東西回血，要趁牠吃完前打倒':''));
 
-export {EN, THEMES, bossOf, foesOf, themeOf, tipsOf, chOf, enName, rideOf, enFeat};
+export {EN, THEMES, bossOf, foesOf, themeOf, tipsOf, chOf, enName, rideOf, enFeat, snackOf, SNK};
