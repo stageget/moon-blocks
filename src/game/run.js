@@ -2,7 +2,7 @@
 import {snd} from '../audio/sfx.js';
 import {G, MAXTL, META, S, TL, XPN, gs, save, setS} from '../core/state.js';
 import {stars} from '../core/util.js';
-import {rgOf, SCALE, CSM, LV, LVN, POOL_N, ROLE, TIERS} from '../data/cards.js';
+import {SSV, rgOf, SCALE, CSM, LV, LVN, POOL_N, ROLE, TIERS} from '../data/cards.js';
 import {EN, bossOf, themeOf} from '../data/enemies.js';
 import {SM} from '../data/gods.js';
 import {LVS, LV_, lvOpen, lvXp, nextLv, perkTxt} from '../data/levels.js';
@@ -31,7 +31,9 @@ S.army.forEach((u,i)=>{const m=mult(u);let k=1;if(S.god==='關公'&&u.t==='戰')
 const a=u.sp==='rand'?(roll?Math.random()*18*SCALE:9*SCALE):u.a;atk+=a*m*k;parts.push({k:u.id,v:a*m*k,hv:u.h*m*k});hp+=u.h*m*k;if(u.sp==='atk10')am+=.1;if(u.sp==='hp15')hm+=.15});
 return{atk:Math.max(1,Math.round(atk*am)),hp:Math.max(1,Math.round(hp*hm)),parts,am,hm}}
 function income(){return S.army.reduce((s,u)=>s+(u.g?Math.round(u.g*mult(u)):0),0)}
-function odds(){let s=.5,l=.25,y=.25;if(S.bless){s=.7;l=.15;y=.15}if(S.god==='媽祖'&&gs()>=3){s+=.05;y-=.05}const sh=Math.min(y,.08*S.army.filter(u=>u.sp==='laugh').length);return{s,l:l+sh,y:y-sh}}
+// 借運：陣容裡有借運、而且香油錢夠付時，這一擲聖筊機率提高（從陰筊、笑筊各扣一些）
+function luckOf(){const u=S.army.filter(x=>x.ss==='luck').sort((a,b)=>(b.lv||1)-(a.lv||1))[0];if(!u)return null;const l=(u.lv||1)-1;return{p:SSV.luck.p[l],c:SSV.luck.c[l],on:S.gold>=SSV.luck.c[l]}}
+function odds(){let s=.5,l=.25,y=.25;if(S.bless){s=.7;l=.15;y=.15}{const L=luckOf();if(L&&L.on){const dy=Math.min(y,L.p*.6),dl=Math.min(l,L.p-dy);s+=dy+dl;y-=dy;l-=dl}}if(S.god==='媽祖'&&gs()>=3){s+=.05;y-=.05}const sh=Math.min(y,.08*S.army.filter(u=>u.sp==='laugh').length);return{s,l:l+sh,y:y-sh}}
 function toss(){const o=odds(),x=Math.random();return x<o.s?'聖':x<o.s+o.l?'笑':'陰'}
 function newRun(k){k=LV_[k]&&lvOpen(k)?k:nextLv();setS({stage:LV_[k].c,lvl:k,phase:'god',god:null,wave:1,gold:20+(TL()>=2?10:0),grudge:0,ward:TL()>=4?1:0,bless:false,pity:false,army:[],picks:0,offer:[],cur:null,streak:0,log:[],foe:null,rd:{},rdT:0,gpos:'b',uid:0,gone:{}});render()}
 const cap=()=>8+(S.wave>=4?1:0)+(S.wave>=7?1:0);
@@ -51,7 +53,7 @@ const canMerge=(a,b)=>!!(a&&b&&a!==b&&a.n===b.n&&(a.lv||1)===(b.lv||1)&&(a.lv||1
 const lab2=k=>k==='god'?S.god:(byId(k)||{n:'?'}).n;
 function mkUnits(p){return p.parts.map(x=>{const g=x.k==='god',mh=Math.max(1,Math.round(x.hv*(g?TEMPLE*(1+.1*(TL()-1)):RH[byId(x.k).t])*p.hm));return{k:x.k,atk:Math.max(0,x.v*p.am),hp:mh,mh,pos:g?'t':byId(x.k).pos}})}
 function units(){if(S.fb&&S.fb.us)return S.fb.us;return mkUnits(power(false))}
-function doThrow(){snd('clack');let r=toss(),ward=false;if(r==='陰'&&S.ward>0){S.ward--;ward=true;r=toss()}
+function doThrow(){snd('clack');const L=luckOf();let r=toss(),ward=false;if(L&&L.on){S.gold-=L.c;S.luckPaid=L.c}else S.luckPaid=0;if(r==='陰'&&S.ward>0){S.ward--;ward=true;r=toss()}
 S.bless=false;S.lastRes=r;S.anim=true;const c=S.cur;let sub;
 if(S.streak===0){
 if(r==='聖'){c.tier='norm';S.streak=1;S.tstate='streak';sub='一平一凸，神明同意。要收手，還是再擲拚金籤？'}
@@ -70,4 +72,4 @@ function goHome(){setS({phase:'home',army:[],log:[],god:null,foe:null,wave:1,gol
 
 // 順風耳「順風千里」：陣容裡有千里眼時，射程和千里眼一樣（整備畫面顯示用；戰鬥中 battle.js 會依千里眼是否還活著即時切換）
 const rgEff=a=>a.ss==='pair'&&S.army.some(x=>x.n==='千里眼')?Math.max(rgOf(a),rgOf(POOL_N['千里眼'])):rgOf(a);
-export {rgEff, tmOf, placeNew, MOB, mult, LTH, EHP, EAT, SM_, offer, perWave, rcost, addLog, power, income, odds, newRun, cap, sellV, merge, sell, finish, lvt, byId, lab, canMerge, hasMate, mkUnits, units, doThrow, endRun, startPick, goHome};
+export {luckOf, rgEff, tmOf, placeNew, MOB, mult, LTH, EHP, EAT, SM_, offer, perWave, rcost, addLog, power, income, odds, newRun, cap, sellV, merge, sell, finish, lvt, byId, lab, canMerge, hasMate, mkUnits, units, doThrow, endRun, startPick, goHome};

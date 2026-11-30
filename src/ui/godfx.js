@@ -26,12 +26,12 @@ function unitDemo(n,lv){const p=POOL_N[n],a={...p,tier:'norm',lv:1},R=ROLE[p.t],
  const B={t:0,gn:'土地公',stage:0,god:{x:TX,lat:.5,hp:100,mh:100,hitT:0},pr:[],fx:[],banner:null,skG:0,us:ally?[me,ally]:[me],es:[],sp:.3,cd:.5};
  const cv=$('demo');if(!cv)return;const r=cv.getBoundingClientRect(),d=Math.min(1.5,window.devicePixelRatio||1);cv.width=Math.max(1,Math.round(r.width*d));cv.height=Math.max(1,Math.round(r.height*d));
  const add=o=>B.fx.push(Object.assign({t:0,life:.7},o)),num=(e,v,col)=>add({k:'n',x:e.x,lat:e.lat,txt:(col?'+':'')+Math.round(v),col:col||'#ffe08a',fly:e.fly});
- const ss=p.ss,hit=(e,v)=>{if(e.dead)return;e.hp-=v;e.hitT=.15;num(e,v);if(e.hp<=0){e.dead=true;e.dieT=.5;if(ss==='fortune'&&Math.random()<.5){add({k:'n',x:e.x,lat:e.lat,txt:'🧧+1',col:'#ffd36a'});for(let i=0;i<3;i++){const an=-Math.PI/2+(Math.random()-.5)*1.6,v2=80+Math.random()*80;add({k:'cn',x:e.x,lat:e.lat,vx:Math.cos(an)*v2,vy:Math.sin(an)*v2,sp:Math.random()*8,life:.7})}}}};
+ const ss=p.ss,hit=(e,v)=>{if(e.dead)return;if(e.cur>0)v*=1+e.curV;e.hp-=v;e.hitT=.15;num(e,v);if(e.hp<=0){e.dead=true;e.dieT=.5;if(ss==='fortune'&&Math.random()<.5){add({k:'n',x:e.x,lat:e.lat,txt:'🧧+1',col:'#ffd36a'});for(let i=0;i<3;i++){const an=-Math.PI/2+(Math.random()-.5)*1.6,v2=80+Math.random()*80;add({k:'cn',x:e.x,lat:e.lat,vx:Math.cos(an)*v2,vy:Math.sin(an)*v2,sp:Math.random()*8,life:.7})}}}};
  const strike=(x,lat,rr)=>{B.es.filter(e=>!e.dead&&Math.hypot(e.x-x,(e.lat-lat)*240)<=rr).forEach(e=>hit(e,atk));add({k:'bolt',x,lat,rad:rr,life:.45,z:Math.random()})};let tc=0,bellT=1.5;
  const KS=['妖','狐','水','飛'];let ki=0,last=0;
  const loop=ts=>{if(!document.body.contains(cv)||S.modal!=='unitfx')return;const dt=last?Math.min(.05,(ts-last)/1000):0;last=ts;B.t+=dt;
   B.sp-=dt;if(B.sp<=0&&B.es.filter(e=>!e.dead).length<5){B.sp=1.1;const k=KS[ki++%KS.length];B.es.push({...foe(k,Math.min(1060,me.x+me.rng+260),.25+Math.random()*.5),hp:atk*3,mh:atk*3})}
-  for(const e of B.es){e.hitT=Math.max(0,e.hitT-dt);if(e.dead){e.dieT-=dt;continue}const stop=me.x+(R.mel?40:90);if(e.x>stop)e.x-=(e.k==='狐'?150:e.k==='水'?60:100)*dt}
+  for(const e of B.es){e.hitT=Math.max(0,e.hitT-dt);if(e.cur>0)e.cur-=dt;if(e.dead){e.dieT-=dt;continue}const stop=me.x+(R.mel?40:90);if(e.x>stop)e.x-=(e.k==='狐'?150:e.k==='水'?60:100)*dt}
   B.es=B.es.filter(e=>!e.dead||e.dieT>0);me.atkT=Math.max(0,me.atkT-dt);if(ally){ally.hitT=Math.max(0,ally.hitT-dt);ally.hp=Math.max(10,ally.hp-6*dt)}
   if(ss==='bell'){bellT-=dt;if(bellT<=0){bellT=4;me.sh=me.mh*.4;add({k:'bell',x:me.x,lat:me.lat,life:.8})}if(me.sh>0)me.sh=Math.max(0,me.sh-me.mh*.2*dt)}
   B.cd-=dt;if(B.cd<=0){if(heal){if(ally){const h=20+ally.mh*.6;ally.hp=Math.min(ally.mh,ally.hp+h);num(ally,h,'#7dff9c');me.atkT=ATK_T}B.cd=3}
@@ -40,9 +40,9 @@ function unitDemo(n,lv){const p=POOL_N[n],a={...p,tier:'norm',lv:1},R=ROLE[p.t],
      else if(ss==='pierce'){const hs=[tg,...B.es.filter(e=>e!==tg&&!e.dead&&e.x>=tg.x&&e.x<=tg.x+140&&Math.abs(e.lat-tg.lat)<.3).sort((a,b)=>a.x-b.x)].slice(0,SSV.pierce.n[0]),far=hs[hs.length-1];hs.forEach(e=>{hit(e,atk);if(!e.dead)e.x+=SSV.pierce.kb[0]});add({k:'thr',x:me.x,lat:me.lat,x2:far.x+30,lat2:far.lat,life:.25})}
      else if(ss==='crit'){const cr=Math.random()<SSV.crit.p[0];B.pr.push({x:me.x,lat:me.lat,t:tg,tx:tg.x,tl:tg.lat,d:atk*(cr?SSV.crit.m:1),ty:R.proj,crit:cr})}
      else if(mg&&mg.m==='chain'){const pts=[{x:me.x,lat:me.lat},{x:tg.x,lat:tg.lat}],hs=[tg];let v=atk;hit(tg,v);for(const e of B.es)if(hs.length<mg.n&&!e.dead&&!hs.includes(e)){v*=.85;hit(e,v);hs.push(e);pts.push({x:e.x,lat:e.lat})}add({k:'z',pts,life:.28,x:tg.x,lat:tg.lat})}
-     else if(mg){B.pr.push({x:me.x,lat:me.lat,t:tg,tx:tg.x,tl:tg.lat,d:atk,ty:'orb',mg})}else if(R.proj){B.pr.push({x:me.x,lat:me.lat,t:tg,tx:tg.x,tl:tg.lat,d:atk,ty:R.proj})}else hit(tg,atk)}else B.cd=.2}}
+     else if(mg){B.pr.push({x:me.x,lat:me.lat,t:tg,tx:tg.x,tl:tg.lat,d:atk,ty:'orb',mg})}else if(R.proj){B.pr.push({x:me.x,lat:me.lat,t:tg,tx:tg.x,tl:tg.lat,d:atk,ty:R.proj,cur:ss==='curse'?SSV.curse.v[0]:0})}else hit(tg,atk)}else B.cd=.2}}
   for(const pr of B.pr){if(!pr.t.dead){pr.tx=pr.t.x;pr.tl=pr.t.lat}const dx=pr.tx-pr.x,dl=(pr.tl-pr.lat)*240,ds=Math.hypot(dx,dl),st=(pr.ty==='orb'?650:950)*dt;
-   if(ds<=st){pr.done=true;if(pr.mg){const row=B.es.filter(e=>!e.dead&&Math.abs(e.x-pr.tx)<=110&&Math.abs(e.lat-pr.tl)<=.25).slice(0,pr.mg.n||3);row.forEach(e=>hit(e,pr.d));add({k:'r',x:pr.tx,lat:pr.tl,rad:110,col:'#c79bff',life:.35})}else{hit(pr.t,pr.d);if(pr.crit)add({k:'n',x:pr.t.x,lat:pr.t.lat,txt:'暴擊！',col:'#ff4a3a',big:1,fly:pr.t.fly})}}else{pr.x+=dx/ds*st;pr.lat+=dl/ds*st/240}}
+   if(ds<=st){pr.done=true;if(pr.mg){const row=B.es.filter(e=>!e.dead&&Math.abs(e.x-pr.tx)<=110&&Math.abs(e.lat-pr.tl)<=.25).slice(0,pr.mg.n||3);row.forEach(e=>hit(e,pr.d));add({k:'r',x:pr.tx,lat:pr.tl,rad:110,col:'#c79bff',life:.35})}else{if(pr.cur){pr.t.cur=SSV.curse.t;pr.t.curV=pr.cur}hit(pr.t,pr.d);if(pr.crit)add({k:'n',x:pr.t.x,lat:pr.t.lat,txt:'暴擊！',col:'#ff4a3a',big:1,fly:pr.t.fly})}}else{pr.x+=dx/ds*st;pr.lat+=dl/ds*st/240}}
   B.pr=B.pr.filter(pr=>!pr.done);for(const f of B.fx)f.t+=dt;B.fx=B.fx.filter(f=>f.t<f.life);
   draw(cv,B);requestAnimationFrame(loop)};
  requestAnimationFrame(loop)}
