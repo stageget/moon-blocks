@@ -3,7 +3,7 @@ import {snd} from '../audio/sfx.js';
 import {S} from '../core/state.js';
 import {$} from '../core/util.js';
 import {RL, TC, aDesc, rgOf} from '../data/cards.js';
-import {addLog, byId, canMerge, merge, placeNew, sell, sellV} from '../game/run.js';
+import {addLog, rgEff, byId, canMerge, merge, placeNew, sell, sellV} from '../game/run.js';
 import {burst} from './fx.js';
 import {draw} from '../game/draw.js';
 import {render} from './render.js';
@@ -13,7 +13,7 @@ let DRAG=null,NOCLICK=false;
 const canDrag=()=>(S.phase==='battle'&&S.bstate==='ready')||(S.phase==='throw'&&S.tstate==='full');
 const getU=k=>S.overflow&&String(S.overflow.id)===String(k)?S.overflow:byId(k);
 const hideRange=()=>document.querySelectorAll('.rngband').forEach(x=>x.remove());
-function showRange(el){hideRange();const a=byId(el.dataset.k),ar=el.closest('.arena');if(!a||!ar)return;const r=el.getBoundingClientRect(),R=ar.getBoundingClientRect(),rg=rgOf(a),port=getComputedStyle(ar).display==='flex',b=document.createElement('div');
+function showRange(el){hideRange();const a=byId(el.dataset.k),ar=el.closest('.arena');if(!a||!ar)return;const r=el.getBoundingClientRect(),R=ar.getBoundingClientRect(),rg=rgEff(a),port=getComputedStyle(ar).display==='flex',b=document.createElement('div');
 b.className='rngband'+(port?' port':'');b.style.setProperty('--tc',TC[a.t]);b.innerHTML='<span>🎯 射程'+RL(rg)+'・'+aDesc(a)+'</span>';
 if(port){const h=Math.max(r.height,rg/1060*R.height*1.4),bot=R.bottom-(r.top+r.height/2);b.style.cssText+=';left:'+(r.left-R.left+ar.scrollLeft)+'px;width:'+r.width+'px;top:'+Math.max(0,R.height-bot-h+ar.scrollTop)+'px;height:'+Math.min(h,R.height-bot+ar.scrollTop)+'px'}
 else{const x0=r.left-R.left+r.width/2;b.style.cssText+=';left:'+x0+'px;top:'+(r.top-R.top+ar.scrollTop)+'px;height:'+r.height+'px;width:'+Math.min(R.width-x0,Math.max(r.width/2,rg/1060*R.width*1.4))+'px'}ar.appendChild(b)}

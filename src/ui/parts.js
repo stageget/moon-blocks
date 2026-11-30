@@ -11,7 +11,7 @@ import {SS, DRAW1, DRAW10, RAR, RATE, SCALE, CNEED, LVN, POOL, POOL_N, RL, ROLE,
 import {EN} from '../data/enemies.js';
 import {SKN} from '../game/battle.js';
 import {PITY, canUp, godUp, owned} from '../game/meta.js';
-import {byId, cap, hasMate, mult, sellV, units} from '../game/run.js';
+import {byId, cap, hasMate, mult, rgEff, sellV, units} from '../game/run.js';
 
 function tile(n,o){const p=POOL_N[n],c=META.cards[n],lk=TL()<(p.req||0);
 if(!c)return '<button class="ctile lock r-'+p.r+'" data-act="card" data-k="'+n+'" style="--tc:'+TC[p.t]+'"><span class="cap2">'+p.r+'</span><span class="cic">'+uicon(n)+'</span><b>'+n+'</b><span class="cnt">'+(lk?'🔒 廟埕 Lv'+p.req:'未收集')+'</span></button>';
@@ -34,13 +34,13 @@ const art=(p,c)=>'<div class="art'+(c?' '+c:'')+'" style="--tc:'+TC[p.t]+'"><spa
 // 兵將數值表格：ps 可以放一或多組數值（例如目前、升星後），heads 是欄位標題，pre 是放在最上面的額外列 [[標題, 值或 p=>值]]
 function effT(ps,heads,pre){const r1=x=>Math.round(x*10)/10,p0=ps[0],rows=(pre||[]).slice();
 if(p0.a)rows.push(['攻擊',p=>r1(p.a)]);if(p0.h)rows.push(['生命',p=>r1(p.h)]);if(p0.g)rows.push(['收入',p=>'+'+Math.round(p.g)+' / 波']);
-if(p0.sp)rows.push(['能力',p=>p.sp==='rand'?'攻擊隨機 0–'+18*SCALE:SP[p.sp]]);if(p0.t&&ROLE[p0.t])rows.push(['攻擊範圍',p=>aDesc(p)+' / '+RL(rgOf(p))]);if(p0.tt)rows.push(['嘲諷','附近的妖怪會改打它']);if(p0.ss&&SS[p0.ss])rows.push(['專屬能力',p=>'<b>'+SS[p.ss].n+'</b>：'+SS[p.ss].d(p.lv||1)+(p.lv?'':'（升到二階、三階會加強）')]);
+if(p0.sp)rows.push(['能力',p=>p.sp==='rand'?'攻擊隨機 0–'+18*SCALE:SP[p.sp]]);if(p0.t&&ROLE[p0.t])rows.push(['攻擊範圍',p=>aDesc(p)+' / '+RL(rgOf(p))]);if(p0.tt)rows.push(['嘲諷','附近的妖怪會改打它']);if(p0.ss&&SS[p0.ss])rows.push(['專屬能力',p=>'<b>'+SS[p.ss].n+'</b>：'+SS[p.ss].d(p.lv||1)+(p.lv||SS[p.ss].fix?'':'（升到二階、三階會加強）')]);
 const cell=(f,p)=>typeof f==='function'?f(p):f;
 return '<table class="stbl">'+(heads?'<thead><tr><th></th>'+heads.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead>':'')+'<tbody>'+rows.map(([l,f])=>'<tr><th>'+l+'</th>'+ps.map((p,i)=>'<td'+(i&&cell(f,p)!==cell(f,ps[0])?' class="up"':'')+'>'+cell(f,p)+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
 function effH(p,m){m=m||1;const s=[];if(p.a)s.push('攻擊 '+fmt(p.a*m));if(p.h)s.push('生命 '+fmt(p.h*m));if(p.g)s.push('收入 +'+Math.round(p.g*m)+' / 波');if(p.sp)s.push('能力：'+(p.sp==='rand'?'攻擊隨機 0–'+Math.round(18*SCALE*m):SP[p.sp]));if(p.t&&ROLE[p.t]){s.push('攻擊範圍：'+aDesc(p)+' / '+RL(rgOf(p)));if(p.tt)s.push('嘲諷：附近的妖怪會改打它')}return '<span class="svs">'+s.map(x=>'<span class="sv">'+x+'</span>').join('')+'</span>'}
 const OPEN={},det=(id,sum,body)=>'<details class="prep" data-d="'+id+'"'+(OPEN[id]?' open':'')+'><summary>'+sum+'</summary>'+body+'</details>';
 function troops(){const us=units();let ai=0;
-const tok=u=>{const a=byId(u.k),m=hasMate(a);return '<button class="u t-'+a.tier+(S.flash===u.k?' lvup':'')+(m?' canm':'')+'" style="--d:'+((ai++%8)*45)+'ms" data-act="pos" data-k="'+u.k+'" title="點一下換排・拖到同名兵將上合成"><span class="bob">'+uart(a.n,a.t)+(UART[a.n]?'':'<span class="emo">'+ico(a.n)+'</span>')+'</span><b>'+a.n+'</b><span class="rtag" style="--tc:'+TC[a.t]+'">'+ROLE[a.t].n+'・'+RL(rgOf(a))+'</span>'+((a.lv||1)>1?'<i class="lvb" title="'+LVN[a.lv]+'">'+['','','Ⅱ','Ⅲ'][a.lv]+'</i>':'')+'<span class="st">⚔'+Math.round(u.atk)+' ❤'+u.mh+'</span>'+(m?'<i class="mbadge">合</i>':'')+'</button>'};
+const tok=u=>{const a=byId(u.k),m=hasMate(a);return '<button class="u t-'+a.tier+(S.flash===u.k?' lvup':'')+(m?' canm':'')+'" style="--d:'+((ai++%8)*45)+'ms" data-act="pos" data-k="'+u.k+'" title="點一下換排・拖到同名兵將上合成"><span class="bob">'+uart(a.n,a.t)+(UART[a.n]?'':'<span class="emo">'+ico(a.n)+'</span>')+'</span><b>'+a.n+'</b><span class="rtag" style="--tc:'+TC[a.t]+'">'+ROLE[a.t].n+'・'+RL(rgEff(a))+'</span>'+((a.lv||1)>1?'<i class="lvb" title="'+LVN[a.lv]+'">'+['','','Ⅱ','Ⅲ'][a.lv]+'</i>':'')+'<span class="st">⚔'+Math.round(u.atk)+' ❤'+u.mh+'</span>'+(m?'<i class="mbadge">合</i>':'')+'</button>'};
 const col=(pos,name)=>'<div class="col c-'+pos+'"><span class="rl">'+name+'</span><div class="cu">'+(us.filter(u=>u.pos===pos).map(tok).join('')||'<span class="empty">（空）</span>')+'</div></div>';
 const god=us.find(u=>u.k==='god');
 const temple='<div class="col c-t"><span class="rl">廟</span><div class="temple" title="'+G().sk[gs()-1]+'"><span class="tw">'+templeSvg()+godSvg(S.god)+'<span class="plq">'+S.god+'</span></span><span class="st">'+S.god+stars(gs())+'・⚔'+Math.round(god.atk)+'</span><span class="st">❤ '+god.mh+'</span><span class="sk">神威「'+SKN[S.god]+'」每 8 秒</span></div></div>';

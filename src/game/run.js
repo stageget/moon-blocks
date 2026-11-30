@@ -2,7 +2,7 @@
 import {snd} from '../audio/sfx.js';
 import {G, MAXTL, META, S, TL, XPN, gs, save, setS} from '../core/state.js';
 import {stars} from '../core/util.js';
-import {SCALE, CSM, LV, LVN, POOL_N, ROLE, TIERS} from '../data/cards.js';
+import {rgOf, SCALE, CSM, LV, LVN, POOL_N, ROLE, TIERS} from '../data/cards.js';
 import {EN, bossOf, themeOf} from '../data/enemies.js';
 import {SM} from '../data/gods.js';
 import {LVS, LV_, lvOpen, lvXp, nextLv, perkTxt} from '../data/levels.js';
@@ -68,4 +68,6 @@ META.hist.unshift({g:S.god,s:gs(),w:S.cleared,d:Math.round(S.rdT),win:victory,t:
 function startPick(){S.picks=0;S.foe=enemy(S.wave);S.fb=null;S.B=null;offer();S.phase='pick'}
 function goHome(){setS({phase:'home',army:[],log:[],god:null,foe:null,wave:1,gold:0,grudge:0,ward:0,packRes:null,confirmReset:false});render()}
 
-export {tmOf, placeNew, MOB, mult, LTH, EHP, EAT, SM_, offer, perWave, rcost, addLog, power, income, odds, newRun, cap, sellV, merge, sell, finish, lvt, byId, lab, canMerge, hasMate, mkUnits, units, doThrow, endRun, startPick, goHome};
+// 順風耳「順風千里」：陣容裡有千里眼時，射程和千里眼一樣（整備畫面顯示用；戰鬥中 battle.js 會依千里眼是否還活著即時切換）
+const rgEff=a=>a.ss==='pair'&&S.army.some(x=>x.n==='千里眼')?Math.max(rgOf(a),rgOf(POOL_N['千里眼'])):rgOf(a);
+export {rgEff, tmOf, placeNew, MOB, mult, LTH, EHP, EAT, SM_, offer, perWave, rcost, addLog, power, income, odds, newRun, cap, sellV, merge, sell, finish, lvt, byId, lab, canMerge, hasMate, mkUnits, units, doThrow, endRun, startPick, goHome};
