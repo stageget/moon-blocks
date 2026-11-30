@@ -3,9 +3,9 @@ import {snd} from '../audio/sfx.js';
 import {LITE, S, gs} from '../core/state.js';
 import {$, nf, rnd} from '../core/util.js';
 import {SSV, SCALE, ROLE, mgOf, rgOf} from '../data/cards.js';
-import {EN, enName, rideOf} from '../data/enemies.js';
+import {EN, enName, foesOf, rideOf} from '../data/enemies.js';
 import {ATK_T, draw} from './draw.js';
-import {EAT, EHP, MOB, SM_, addLog, byId, income, mkUnits, power} from './run.js';
+import {ELITE, ENRAGE, foeAtk, foeHp, EAT, EHP, MOB, SM_, addLog, byId, income, mkUnits, power} from './run.js';
 import {burst, quake} from '../ui/fx.js';
 import {dmgBody} from '../ui/parts.js';
 import {unitBody} from '../ui/modals.js';
@@ -19,9 +19,10 @@ const TEMPLE=3,RH={戰:2.5,坦:3,射:2,法:2,輔:2},SKN={媽祖:'慈航普渡',�
 const FX=360,BX=230,TX=80,IMGC={};
 const lead=f=>{let b=null;for(const e of S.B.es)if(!e.dead&&f(e)&&(!b||e.x<b.x))b=e;return b};
 function addFx(o){if(o.k==='n'&&S.B.fx.length>140)return;S.B.fx.push(Object.assign({t:0,life:.7},o))}
-function spawnE(k,x){const E=EN[k],B=S.B,e={k,E,x:x||1060,lat:.12+Math.random()*.76,hp:EHP(S.wave)*(E.boss?(S.wave<10?Math.min(E.hp,10):E.hp):E.hp*MOB.hp),atk:EAT(S.wave)*(E.boss?(S.wave<10?Math.min(E.atk,2):E.atk):E.atk*MOB.atk),spd:E.spd*(.9+Math.random()*.2),fly:!!E.fly,boss:!!E.boss,tg:null,cd:.6,hitT:0,dieT:0,dead:false,sk:0};e.mh=e.hp;{const rd=rideOf(k,S.stage);if(rd){e.ride=1;e.rdm=rd;e.spd*=rd}}if(e.boss){e.lat=.5;B.banner={txt:enName(k,S.stage)+' 出現！',t:0};B.line=enName(k,S.stage)+' 出現了！';snd('gong')}B.es.push(e)}
+function spawnE(k,x){const el=k.endsWith('*');if(el)k=k.slice(0,-1);const E=EN[k],B=S.B,e={k,E,el,x:x||1060,lat:.12+Math.random()*.76,hp:foeHp(E,S.wave,el),atk:foeAtk(E,S.wave,el),spd:E.spd*(.9+Math.random()*.2),fly:!!E.fly,boss:!!E.boss,tg:null,cd:.6,hitT:0,dieT:0,dead:false,sk:0};e.mh=e.hp;{const rd=rideOf(k,S.stage);if(rd){e.ride=1;e.rdm=rd;e.spd*=rd}}if(e.boss){e.lat=.5;B.banner={txt:enName(k,S.stage)+' 出現！',t:0};B.line=enName(k,S.stage)+' 出現了！';snd('gong')}B.es.push(e)}
 function dmgE(e,d,k){const B=S.B;if(e.dead||d<=0)return;if(e.cur>0)d*=1+e.curV;if(e.ride===1&&e.hp-d>0){e.ride=0;e.spd/=e.rdm;addFx({k:'n',x:e.x,lat:e.lat,txt:'摔車！',col:'#ffcf4a',big:1});addFx({k:'bike',x:e.x+20,lat:e.lat,life:2.5,col:e.k==='狐'?'#d8261c':'#4fb3d9'})}if(e.k==='年'){const su=B.us.find(u=>String(u.k)===String(k));if(su&&su.a.n==='鞭炮')d*=3}e.hp-=d;e.hitT=.15;const su2=k==='god'?null:byId(k),nk=k==='god'?k:su2?su2.n:String(S.gone[k]||'').replace('（已移除）','')||'已離隊';S.rd[nk]=(S.rd[nk]||0)+d;S.rdT+=d;if(d>=1)addFx({k:'n',x:e.x,lat:e.lat,txt:nf(d),col:'#ffe08a',fly:e.fly,big:e.boss});if(B.t-B.lastS>.16){snd('hit');B.lastS=B.t}
-if(e.hp<=0){e.dead=true;e.dieT=.5;S.coinE=(S.coinE||0)+(e.boss?20:MOB.coin);if(!e.boss){const fu=B.us.find(u=>u.hp>0&&u.a.ss==='fortune');if(fu&&Math.random()<SSV.fortune.p[(fu.a.lv||1)-1]){S.gold+=1;addFx({k:'n',x:e.x,lat:e.lat,txt:'🧧+1',col:'#ffd36a'});for(let i=0;i<3;i++){const a=-Math.PI/2+(Math.random()-.5)*1.6,v=80+Math.random()*80;addFx({k:'cn',x:e.x,lat:e.lat,vx:Math.cos(a)*v,vy:Math.sin(a)*v,sp:Math.random()*8,life:.7})}}}if(e.tg&&e.tg!==B.god&&e.tg.eng)e.tg.eng--;e.tg=null}}
+if(e.boss&&S.wave===10&&!e.enr&&e.hp>0&&e.hp<e.mh*ENRAGE.at){e.enr=1;e.spd*=ENRAGE.spd;e.atk*=ENRAGE.atk;B.banner={txt:enName(e.k,S.stage)+' 狂暴了！',t:0};B.line=enName(e.k,S.stage)+'狂暴了，叫來精英護衛！';quake();snd('gong');for(let i=0;i<ENRAGE.adds;i++)spawnE(foesOf(S.lvl)[i%4]+'*',Math.min(1060,e.x+40+i*30));B.total+=ENRAGE.adds}
+if(e.hp<=0){e.dead=true;e.dieT=.5;S.coinE=(S.coinE||0)+(e.boss?20:MOB.coin*(e.el?ELITE.coin:1));if(!e.boss){const fu=B.us.find(u=>u.hp>0&&u.a.ss==='fortune');if(fu&&Math.random()<SSV.fortune.p[(fu.a.lv||1)-1]){S.gold+=1;addFx({k:'n',x:e.x,lat:e.lat,txt:'🧧+1',col:'#ffd36a'});for(let i=0;i<3;i++){const a=-Math.PI/2+(Math.random()-.5)*1.6,v=80+Math.random()*80;addFx({k:'cn',x:e.x,lat:e.lat,vx:Math.cos(a)*v,vy:Math.sin(a)*v,sp:Math.random()*8,life:.7})}}}if(e.tg&&e.tg!==B.god&&e.tg.eng)e.tg.eng--;e.tg=null}}
 function hurt(t,d,q){const B=S.B;if(t.hp<=0)return;
 if(t.wellOn)d*=1-SSV.well.dr;if(t.a&&t.a.ss==='gate')d*=1-SSV.gate.dr[(t.a.lv||1)-1];if(t.a&&t.a.ss==='bell'){const l=(t.a.lv||1)-1;d*=1-SSV.bell.dr[l];if(!t.shU&&t.hp-d<t.mh*.5){t.shU=1;t.sh=t.mh*SSV.bell.sh[l];addFx({k:'bell',x:t.x,lat:t.lat,life:.8});B.line=t.a.n+'張開金鐘罩！'}if(t.sh>0){const ab=Math.min(t.sh,d);t.sh-=ab;d-=ab;if(d<=0)return}}
 t.hp=Math.max(0,t.hp-d);if(!q){t.hitT=.2;addFx({k:'n',x:t.x,lat:t.lat,txt:'-'+nf(d),col:'#ff8a7a'})}
@@ -65,7 +66,7 @@ if(e.tg&&e.tg!==g&&e.tg.hp>0&&!e.tg.tt){const T=taunter(e.tg.x,e.tg.lat,e.tg);if
 if(e.tg&&(e.tg===g||e.tg.hp>0)){if(e.tlat!=null)e.lat+=(e.tlat-e.lat)*Math.min(1,dt*4);if(e.txp!=null)e.x+=(e.txp-e.x)*Math.min(1,dt*6);e.cd-=dt;if(e.cd<=0){e.cd=e.boss?1.3:1;const T=e.tg;hurt(T,e.atk);if(e.E.psn&&T!==g&&T.hp>0){T.psn=3;T.pd=e.atk*.5}if(S.bstate!=='running')return}continue}
 e.tg=null;const nx=e.x-(e.E.hop?(Math.floor(B.t*2.2+e.lat*7)%2?e.spd*1.9:0):e.spd)*dt*(e.slw>0?.5:1);
 for(const L of [FX,BX]){const bx=L+30;if(e.x>=bx&&nx<bx){const gt=B.us.find(u=>u.hp>0&&u.x===L&&u.a.ss==='gate');if(e.fly&&!gt)continue;let c=e.fly?gt:taunter(L,e.lat,null);if(!c)for(const u of B.us)if(u.hp>0&&u.x===L&&u.eng<u.blk&&(!c||Math.abs(u.lat-e.lat)<Math.abs(c.lat-e.lat)))c=u;if(!c)c=gt;if(c){e.tg=c;c.eng++;e.x=bx;e.txp=c.x+30;e.tlat=c.lat+(Math.random()-.5)*.1;break}}}
-if(!e.tg){e.x=nx;if(e.x<=TX+70){e.dead=true;e.dieT=.3;hurt(g,(3+S.wave*.8)*SCALE*SM_()*(e.boss?4:MOB.leak));if(g.hp>0)B.line=enName(e.k,S.stage)+'衝進廟裡了！';if(S.bstate!=='running')return}}}
+if(!e.tg){e.x=nx;if(e.x<=TX+70){e.dead=true;e.dieT=.3;hurt(g,(3+S.wave*.8)*SCALE*SM_()*(e.boss?4:MOB.leak*(e.el?ELITE.leak:1)));if(g.hp>0)B.line=enName(e.k,S.stage)+'衝進廟裡了！';if(S.bstate!=='running')return}}}
 B.es=B.es.filter(e=>!e.dead||e.dieT>0);
 for(const u of B.us){if(u.hp<=0)continue;if(u.a.ss==='well'){const on=S.gold<SSV.well.g[(u.a.lv||1)-1];if(on!==!!u.wellOn){u.wellOn=on;u.tt=on||!!u.a.tt;if(on){addFx({k:'n',x:u.x,lat:u.lat,txt:'枯井見底！',col:'#9ab4ff',big:1});B.line='枯井見底，把妖怪吸過去了！'}}}if(u.a.ss==='berserk'){if(u.atk0==null)u.atk0=u.atk;u.atk=u.atk0*(1+(SSV.berserk.m[(u.a.lv||1)-1]-1)*(1-u.hp/u.mh))}u.atkT=Math.max(0,u.atkT-dt);u.hitT=Math.max(0,u.hitT-dt);if(u.psn>0){u.psn-=dt;hurt(u,u.pd*dt,1);if(u.hp<=0)continue}if(u.dz>0){u.dz-=dt;continue}u.cd-=dt;if(u.cd>0)continue;
 if(u.heal){let tg=g.hp>0&&g.hp<g.mh?g:null;for(const v of B.us)if(v.hp>0&&v.hp<v.mh&&(!tg||v.hp/v.mh<tg.hp/tg.mh))tg=v;if(tg){const h=2*SCALE+u.mh*.6;tg.hp=Math.min(tg.mh,tg.hp+h);addFx({k:'n',x:tg.x,lat:tg.lat,txt:'+'+nf(h),col:'#7dff9c'})}u.cd=3;continue}
