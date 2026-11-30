@@ -22,6 +22,8 @@ const ROLE={戰:{n:'戰士',pos:'f',mel:1,cd:1,blk:2,rng:90},坦:{n:'坦克',pos
 // 數值放大 10 倍（攻擊、血量），讓傷害數字比較可觀；妖怪、廟、補血也一起乘 SCALE
 const SCALE=10;POOL.forEach(p=>{p.a*=SCALE;p.h*=SCALE});
 // 籤等：五種，由好到壞；RATE 是求籤時抽到各籤等的機率，RCM 是升星金幣倍率（好籤升級比較貴）
+// 求籤價格：單抽 100 香火、十抽 880 香火（88 折）
+const DRAW1=100,DRAW10=880;
 const RAR=['上上','上','中','下','下下'],RATE={上上:.06,上:.14,中:.52,下:.18,下下:.10},RCM={上上:2,上:1.5,中:1,下:1,下下:1.5},MAXST=5;
 const ccost=(n,lv)=>Math.round(CCOST[lv]*(RCM[POOL_N[n].r]||1));
-export {RAR, RATE, RCM, MAXST, ccost, SCALE, POOL, POOL_N, STARTER, CSM, CNEED, CCOST, TIERS, LV, LVN, SP, DSZ, ico, TN, TC, rgOf, mgOf, RL, aDesc, ROLE};
+export {DRAW1, DRAW10, RAR, RATE, RCM, MAXST, ccost, SCALE, POOL, POOL_N, STARTER, CSM, CNEED, CCOST, TIERS, LV, LVN, SP, DSZ, ico, TN, TC, rgOf, mgOf, RL, aDesc, ROLE};

@@ -4,7 +4,7 @@ import {BGM, audioIcon, musicOff, musicOn, setBGM} from '../audio/music.js';
 import {MUTE, setMUTE, snd} from '../audio/sfx.js';
 import {CDOC, LITE, META, S, TL, gst, norm, save, setCDOC, setLITE, setMETA} from '../core/state.js';
 import {$, rnd} from '../core/util.js';
-import {MAXST, RAR, RATE, ccost, CCOST, CNEED, DSZ, LVN, POOL, TIERS} from '../data/cards.js';
+import {DRAW1, DRAW10, MAXST, RAR, RATE, ccost, CCOST, CNEED, DSZ, LVN, POOL, TIERS} from '../data/cards.js';
 import {GCOST, GODS, NEED} from '../data/gods.js';
 import {fight} from '../game/battle.js';
 import {bindCanvas} from '../game/draw.js';
@@ -19,8 +19,8 @@ dk:(i,k)=>{const d=S.deck,j=d.indexOf(k);if(j>=0)d.splice(j,1);else if(d.length<
 deckAuto:()=>{S.deck=autoDeck();render()},
 go:()=>{if(!S.deck||S.deck.length!==DSZ)return;META.deck=S.deck.slice();save();addLog('籤筒：'+S.deck.join('、'));startPick();render()},
 tab:(i,k)=>{S.tab=k;S.drawRes=null;S.packRes=null;render()},
-draw:i=>{const n=i===5?5:1,cost=n===5?45:10;if(META.inc<cost)return;META.inc-=cost;const res=[];for(let k=0;k<n;k++){META.pity++;if(META.pity>=PITY||Math.random()<GODP){META.pity=0;const g=rnd(GODS.filter(x=>!glk(x)));if(!gOwn(g)){META.gods[g.n]=1;res.push({god:g.n,nw:1})}else if(gst(g.n)>=3){META.inc+=20;res.push({god:g.n,rf:1})}else{META.sh[g.n]=(META.sh[g.n]||0)+5;res.push({god:g.n})}continue}let x=Math.random(),rr='中';for(const r of RAR){x-=RATE[r];if(x<=0){rr=r;break}}const av=c=>TL()>=(c.req||0),q=rnd(POOL.filter(c=>c.r===rr&&av(c)).length?POOL.filter(c=>c.r===rr&&av(c)):POOL.filter(c=>c.r==='中'&&av(c))),c=META.cards[q.n];
-if(!c){META.cards[q.n]={lv:1,sh:0};res.push({n:q.n,nw:1})}else if(c.lv>=MAXST){META.inc+=3;res.push({n:q.n,rf:1})}else{c.sh++;res.push({n:q.n})}}
+draw:i=>{const n=+i===10?10:1,cost=n===10?DRAW10:DRAW1;if(META.inc<cost)return;META.inc-=cost;const res=[];for(let k=0;k<n;k++){META.pity++;if(META.pity>=PITY||Math.random()<GODP){META.pity=0;const g=rnd(GODS.filter(x=>!glk(x)));if(!gOwn(g)){META.gods[g.n]=1;res.push({god:g.n,nw:1})}else if(gst(g.n)>=3){META.inc+=200;res.push({god:g.n,rf:1})}else{META.sh[g.n]=(META.sh[g.n]||0)+5;res.push({god:g.n})}continue}let x=Math.random(),rr='中';for(const r of RAR){x-=RATE[r];if(x<=0){rr=r;break}}const av=c=>TL()>=(c.req||0),q=rnd(POOL.filter(c=>c.r===rr&&av(c)).length?POOL.filter(c=>c.r===rr&&av(c)):POOL.filter(c=>c.r==='中'&&av(c))),c=META.cards[q.n];
+if(!c){META.cards[q.n]={lv:1,sh:0};res.push({n:q.n,nw:1})}else if(c.lv>=MAXST){META.inc+=30;res.push({n:q.n,rf:1})}else{c.sh++;res.push({n:q.n})}}
 S.drawRes=res;save();addLog('求籤：'+res.map(x=>(x.god||x.n)+(x.nw?'（新）':'')).join('、'));render();const gd=res.some(x=>x.god);snd(gd||res.some(x=>x.nw)?'great':'good');if(gd)snd('gong');burst('.dres',gd?44:res.some(x=>x.nw)?26:12,gd?['✨','🌟','🏮','🎆']:['✨','⭐','🎋'],gd?220:150)},
 card:(i,k)=>{S.mcard=k;S.modal='card';render()},
 unitfx:(i,k)=>{S.mufx={n:k,lv:+i||1,back:S.modal==='offer'?'offer':'card'};S.modal='unitfx';render();unitDemo(k,+i||1)},
@@ -62,9 +62,7 @@ drawer:()=>$('drawer').classList.toggle('open'),
 mute:()=>{setMUTE(!MUTE);try{localStorage.setItem('jiao-mute',MUTE?'1':'')}catch(e){}audioIcon();if(S.modal)render()},
 bgm:()=>{setBGM(!BGM);try{localStorage.setItem('jiao-bgm',BGM?'1':'0')}catch(e){}BGM?musicOn():musicOff();audioIcon();if(S.modal)render()},
 start:(i,k)=>{S.modal=null;newRun(k)},
-pack:()=>{if(META.inc<20)return;META.inc-=20;S.confirmReset=false;S.packRes=[0,1,2].map(()=>{const g=rnd(GODS.filter(x=>!glk(x)));if(gst(g.n)>=3){META.inc+=6;return{g,t:'已滿階ß → 香火 +6'}}META.sh[g.n]=(META.sh[g.n]||0)+3;return{g,t:'碎片 +3'}});save();addLog('開神明包：'+S.packRes.map(x=>x.g.n).join('、'));render();snd('great');burst('.cards',20,['✨','⭐'],160)},
-buy:i=>{const g=GODS[i];if(glk(g)||META.inc<5||gst(g.n)>=3)return;META.inc-=5;META.sh[g.n]=(META.sh[g.n]||0)+1;save();render()},
 up:i=>{const g=GODS[i],s=gst(g.n),need=NEED[s];if(!need||(META.sh[g.n]||0)<need||META.gold<GCOST[s])return;META.gold-=GCOST[s];META.sh[g.n]-=need;META.st[g.n]=s+1;save();addLog(g.n+'升到 '+(s+1)+' 階');render();snd('great')},
-reset:()=>{if(!S.confirmReset){S.confirmReset=true;render();return}setMETA({v:2,inc:40,gold:200,sh:{},st:{},hist:[],best:0,bestDmg:0,tl:1,xp:0});norm();save();S.confirmReset=false;S.packRes=null;addLog('廟埕進度已重置');render()}};
+reset:()=>{if(!S.confirmReset){S.confirmReset=true;render();return}setMETA({v:2,inc:500,incx:1,gold:200,sh:{},st:{},hist:[],best:0,bestDmg:0,tl:1,xp:0});norm();save();S.confirmReset=false;S.packRes=null;addLog('廟埕進度已重置');render()}};
 
 export {ACT};
