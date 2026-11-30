@@ -18,6 +18,9 @@ const recOf=(w,b)=>{const sc={};const add=(k,v)=>CTR[k].forEach(r=>sc[r]=(sc[r]|
 const themeOf=k=>{const L=LV_[k]||LVS[0],t0=THEMES[(L.i-1+L.c*3)%THEMES.length],th=L.c===0&&L.i<=3&&t0.w0?{...t0,w:t0.w0}:t0;return {...th,rec:recOf(th.w,bossOf(k))}};
 const foesOf=k=>{const w=themeOf(k).w;return Object.keys(w).sort((a,b)=>w[b]-w[a])};
 // 打法提示：這關每隻小怪和 BOSS 各一句
-const tipsOf=k=>[...foesOf(k),bossOf(k)].map(x=>EN[x].tp);
+// 章節版本：第二章（夜市）的妖怪戴上夜市小吃配件，名稱也跟著換
+const CHN=[{},{妖:'臭豆腐小妖',狐:'香腸狐精',水:'珍奶水鬼',飛:'雞排飛頭',殭:'蚵仔煎殭屍',蛇:'糖葫蘆蛇妖',虎:'雞排虎姑婆',魈:'派對山魈',王:'棉花糖妖王',魔:'氣球魔神仔',年:'面具年獸'}];
+const chOf=k=>(LV_[k]||LVS[0]).c,enName=(x,ch)=>(CHN[ch]||{})[x]||EN[x].n;
+const tipsOf=k=>[...foesOf(k),bossOf(k)].map(x=>EN[x].tp.replace(EN[x].n,enName(x,chOf(k))));
 
-export {EN, THEMES, bossOf, foesOf, themeOf, tipsOf};
+export {EN, THEMES, bossOf, foesOf, themeOf, tipsOf, chOf, enName};

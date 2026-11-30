@@ -3,7 +3,7 @@ import {snd} from '../audio/sfx.js';
 import {G, MAXTL, META, S, TL, XPN, gs, save, setS} from '../core/state.js';
 import {stars} from '../core/util.js';
 import {SSV, rgOf, SCALE, CSM, LV, LVN, POOL_N, ROLE, TIERS} from '../data/cards.js';
-import {EN, bossOf, themeOf} from '../data/enemies.js';
+import {chOf, enName, EN, bossOf, themeOf} from '../data/enemies.js';
 import {SM} from '../data/gods.js';
 import {LVS, LV_, lvOpen, lvXp, nextLv, perkTxt} from '../data/levels.js';
 import {RH, TEMPLE} from './battle.js';
@@ -17,7 +17,7 @@ const LTH=k=>themeOf(k);
 // 每波小怪數量（第 1 波 18 隻，第 10 波 72 隻）；數量多，所以單隻小怪的血量、攻擊、金幣、漏怪傷害用 MOB 打折
 const MOB={hp:.3,atk:.4,coin:1/3,leak:1/3};
 function waveList(w){const n=12+6*w,L=[],W=LTH(S.lvl).w,ks=Object.keys(W),tot=ks.reduce((s,k)=>s+W[k],0);for(let i=0;i<n;i++){let x=Math.random()*tot,k=ks[0];for(const q of ks){x-=W[q];if(x<=0){k=q;break}}L.push(k)}if(w===5)L.splice(Math.floor(n*.6),0,bossOf(S.lvl));if(w===10)L.push(bossOf(S.lvl));return L}
-function enemy(w){const boss=w===5||w===10;return{boss,name:w===5||w===10?EN[bossOf(S.lvl)].n:'妖群',list:waveList(w)}}
+function enemy(w){const boss=w===5||w===10;return{boss,name:w===5||w===10?enName(bossOf(S.lvl),chOf(S.lvl)):'妖群',list:waveList(w)}}
 const EHP=w=>(7+w*w*.9+w*3)*SM_()*SCALE,EAT=w=>(1.5+w*.8)*SM_()*SCALE;
 const SM_=()=>(LV_[S.lvl]||LVS[0]).m;
 function drawOne(){const D=(S.deck&&S.deck.length?S.deck:owned()).map(n=>POOL_N[n]).filter(Boolean),W={上上:.7,上:.85,中:1,下:.9,下下:.8};let x=Math.random()*D.reduce((s,q)=>s+W[q.r],0),p=D[D.length-1];for(const q of D){x-=W[q.r];if(x<=0){p=q;break}}
