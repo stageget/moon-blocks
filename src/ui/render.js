@@ -12,11 +12,10 @@ import {eff, short} from './parts.js';
 import {V} from './views.js';
 
 function render(){
-const RUN=['god','deck','pick','throw','battle'].includes(S.phase),PRE=S.phase==='god'||S.phase==='deck',st=[];if(S.god&&RUN)st.push('<span class="chip">🏯 '+S.god+'</span>');
+const RUN=['god','deck','pick','throw','battle'].includes(S.phase),PRE=S.phase==='god'||S.phase==='deck',st=[];
 if(!RUN)st.push('<button class="chip cb" data-act="modal" data-k="tl">🏮<span class="cl"> 廟埕</span> <b>Lv'+TL()+'</b><span class="tlbar mini"><i style="width:'+(TL()<MAXTL?META.xp/XPN(TL())*100:100)+'%"></i></span></button><button class="chip cb" data-act="modal" data-k="inc">🪔<span class="cl"> 香火</span> <b>'+META.inc+'</b></button><button class="chip cb" data-act="modal" data-k="gold">🪙<span class="cl"> 金幣</span> <b>'+META.gold+'</b></button>');
-if(RUN&&!PRE)st.push('<span class="chip">📍 '+S.lvl+'</span>');
 if(RUN&&!PRE)st.push('<span class="chip">⚔️ 第 <b>'+S.wave+'</b> / 10 波'+(S.foe&&S.foe.boss?'・BOSS':'')+'</span>');
-if(RUN&&!PRE)st.push('<span class="chip">🧧 <b>'+S.gold+'</b></span><span class="chip">怨氣<span class="meter">'+[1,2,3].map(k=>'<i class="'+(k<=S.grudge?'on':'')+'"></i>').join('')+'</span></span>');
+if(RUN&&!PRE)st.push('<button class="chip cb" data-act="modal" data-k="money">🧧 <b>'+S.gold+'</b></button><button class="chip cb" data-act="modal" data-k="grudge">怨氣<span class="meter">'+[1,2,3].map(k=>'<i class="'+(k<=S.grudge?'on':'')+'"></i>').join('')+'</span></button>');
 if(S.ward&&RUN)st.push('<span class="chip">🛡️ <b>'+S.ward+'</b></span>');
 $('stats').innerHTML=st.join('');
 const p=power(false),rand=S.army.some(u=>u.sp==='rand');
