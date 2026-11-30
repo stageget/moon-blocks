@@ -76,8 +76,8 @@ if(tg&&ss==='thunder'){const l=(u.a.lv||1)-1,r=SSV.thunder.r[l],strike=(x,lat,rr
 else if(tg&&ss==='talis'){const l=(u.a.lv||1)-1,T=SSV.talis,du=T.dur[l];u.atkT=ATK_T;u.cd=u.R.cd;
  if(Math.random()<T.fail[l]){hurt(u,u.mh*.1,1);u.hitT=.2;addFx({k:'n',x:u.x,lat:u.lat,txt:'咦？',col:'#d0d0d0',big:1});addFx({k:'r',x:u.x,lat:u.lat,rad:60,col:'#555555',life:.5})}
  else{const ks=Object.keys(T.w),tot=ks.reduce((s,k)=>s+T.w[k],0);let x=Math.random()*tot,k=ks[0];for(const q of ks){x-=T.w[q];if(x<=0){k=q;break}}
-  if(k==='fire'){near(tg.x,tg.lat,90,99).forEach(e=>dmgE(e,e===tg?u.atk:u.atk*SPLASH,u.k));addFx({k:'r',x:tg.x,lat:tg.lat,rad:90,col:'#ff7a2a',life:.4});addFx({k:'n',x:tg.x,lat:tg.lat,txt:'🔥',col:'#ff7a2a'})}
-  else if(k==='ice'){near(tg.x,tg.lat,110,99).forEach(e=>{e.slw=3*du;dmgE(e,u.atk*.4,u.k)});addFx({k:'r',x:tg.x,lat:tg.lat,rad:110,col:'#bfe8ff',life:.5});addFx({k:'n',x:tg.x,lat:tg.lat,txt:'❄️',col:'#bfe8ff'})}
+  if(k==='fire'){near(tg.x,tg.lat,90,99).forEach(e=>dmgE(e,e===tg?u.atk:u.atk*SPLASH,u.k));addFx({k:'r',x:tg.x,lat:tg.lat,rad:90,col:'#ff7a2a',life:.4});addFx({k:'zone',x:tg.x,lat:tg.lat,rad:90,ty:'fire',life:1.4});addFx({k:'n',x:tg.x,lat:tg.lat,txt:'🔥',col:'#ff7a2a'})}
+  else if(k==='ice'){near(tg.x,tg.lat,110,99).forEach(e=>{e.slw=3*du;dmgE(e,u.atk*.4,u.k)});addFx({k:'r',x:tg.x,lat:tg.lat,rad:110,col:'#bfe8ff',life:.5});addFx({k:'zone',x:tg.x,lat:tg.lat,rad:110,ty:'ice',life:1.4});addFx({k:'n',x:tg.x,lat:tg.lat,txt:'❄️',col:'#bfe8ff'})}
   else if(k==='stun'){tg.stun=(tg.boss?.5:1.5)*du;dmgE(tg,u.atk*.6,u.k);addFx({k:'n',x:tg.x,lat:tg.lat,txt:'定！',col:'#ffe14f',big:1})}
   else{dmgE(tg,u.atk*3,u.k);addFx({k:'bolt',x:tg.x,lat:tg.lat,rad:40,life:.4,z:Math.random()})}}}
 else if(tg&&ss==='crit'){const cr=Math.random()<SSV.crit.p[(u.a.lv||1)-1];B.pr.push({x:u.x,lat:u.lat,t:tg,tx:tg.x,tl:tg.lat,d:u.atk*(cr?SSV.crit.m:1),k:u.k,ty:u.R.proj,crit:cr});u.atkT=ATK_T;u.cd=u.R.cd}

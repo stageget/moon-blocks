@@ -38,8 +38,8 @@ function unitDemo(n,lv){const p=POOL_N[n],a={...p,tier:'norm',lv:1},R=ROLE[p.t],
    else{let tg=null;for(const e of B.es)if(!e.dead&&e.x<=me.x+me.rng+(R.mel?30:0)&&(!tg||e.x<tg.x))tg=e;
     if(tg){B.cd=R.cd;me.atkT=ATK_T;if(ss==='talis'){const near2=(x,lat,rr)=>B.es.filter(e=>!e.dead&&Math.hypot(e.x-x,(e.lat-lat)*240)<=rr),ks=['fire','fire','fire','ice','ice','stun','bolt','fail'],k=ks[Math.floor(Math.random()*ks.length)];
      if(k==='fail'){me.hitT=.2;add({k:'n',x:me.x,lat:me.lat,txt:'咦？',col:'#d0d0d0',big:1});add({k:'r',x:me.x,lat:me.lat,rad:60,col:'#555555',life:.5})}
-     else if(k==='fire'){near2(tg.x,tg.lat,90).forEach(e=>hit(e,e===tg?atk:atk*.6));add({k:'r',x:tg.x,lat:tg.lat,rad:90,col:'#ff7a2a',life:.4})}
-     else if(k==='ice'){near2(tg.x,tg.lat,110).forEach(e=>{e.slw=3;hit(e,atk*.4)});add({k:'r',x:tg.x,lat:tg.lat,rad:110,col:'#bfe8ff',life:.5})}
+     else if(k==='fire'){near2(tg.x,tg.lat,90).forEach(e=>hit(e,e===tg?atk:atk*.6));add({k:'r',x:tg.x,lat:tg.lat,rad:90,col:'#ff7a2a',life:.4});add({k:'zone',x:tg.x,lat:tg.lat,rad:90,ty:'fire',life:1.4})}
+     else if(k==='ice'){near2(tg.x,tg.lat,110).forEach(e=>{e.slw=3;hit(e,atk*.4)});add({k:'r',x:tg.x,lat:tg.lat,rad:110,col:'#bfe8ff',life:.5});add({k:'zone',x:tg.x,lat:tg.lat,rad:110,ty:'ice',life:1.4})}
      else if(k==='stun'){tg.stun=1.5;hit(tg,atk*.6);add({k:'n',x:tg.x,lat:tg.lat,txt:'定！',col:'#ffe14f',big:1})}
      else{hit(tg,atk*3);add({k:'bolt',x:tg.x,lat:tg.lat,rad:40,life:.4,z:Math.random()})}}
     else if(ss==='thunder'){strike(tg.x,tg.lat,SSV.thunder.r[0]);if(++tc%3===0){const al=B.es.filter(e=>!e.dead);for(let i=0;i<SSV.thunder.bolts[0]&&al.length;i++){const e=al[Math.floor(Math.random()*al.length)];strike(e.x,e.lat,SSV.thunder.r[0]*.7)}}}
