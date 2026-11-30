@@ -13,7 +13,9 @@ import {render} from '../ui/render.js';
 
 const mult=u=>TIERS[u.tier].m*LV[u.lv||1];
 const LTH=k=>themeOf(k);
-function waveList(w){const n=4+2*w,L=[],W=LTH(S.lvl).w,ks=Object.keys(W),tot=ks.reduce((s,k)=>s+W[k],0);for(let i=0;i<n;i++){let x=Math.random()*tot,k=ks[0];for(const q of ks){x-=W[q];if(x<=0){k=q;break}}L.push(k)}if(w===5)L.splice(Math.floor(n*.6),0,bossOf(S.lvl));if(w===10)L.push(bossOf(S.lvl));return L}
+// 每波小怪數量（第 1 波 12 隻，第 10 波 48 隻）；數量多，所以單隻小怪的血量、攻擊用 MOB 打折
+const MOB={hp:.45,atk:.6,coin:.5,leak:.5};
+function waveList(w){const n=8+4*w,L=[],W=LTH(S.lvl).w,ks=Object.keys(W),tot=ks.reduce((s,k)=>s+W[k],0);for(let i=0;i<n;i++){let x=Math.random()*tot,k=ks[0];for(const q of ks){x-=W[q];if(x<=0){k=q;break}}L.push(k)}if(w===5)L.splice(Math.floor(n*.6),0,bossOf(S.lvl));if(w===10)L.push(bossOf(S.lvl));return L}
 function enemy(w){const boss=w===5||w===10;return{boss,name:w===5||w===10?EN[bossOf(S.lvl)].n:'妖群',list:waveList(w)}}
 const EHP=w=>(7+w*w*.9+w*3)*SM_(),EAT=w=>(1.5+w*.8)*SM_();
 const SM_=()=>(LV_[S.lvl]||LVS[0]).m;
@@ -63,4 +65,4 @@ META.hist.unshift({g:S.god,s:gs(),w:S.cleared,d:Math.round(S.rdT),win:victory,t:
 function startPick(){S.picks=0;S.foe=enemy(S.wave);S.fb=null;S.B=null;offer();S.phase='pick'}
 function goHome(){setS({phase:'home',army:[],log:[],god:null,foe:null,wave:1,gold:0,grudge:0,ward:0,packRes:null,confirmReset:false});render()}
 
-export {mult, LTH, EHP, EAT, SM_, offer, perWave, rcost, addLog, power, income, odds, newRun, cap, sellV, merge, sell, finish, lvt, byId, lab, canMerge, hasMate, mkUnits, units, doThrow, endRun, startPick, goHome};
+export {MOB, mult, LTH, EHP, EAT, SM_, offer, perWave, rcost, addLog, power, income, odds, newRun, cap, sellV, merge, sell, finish, lvt, byId, lab, canMerge, hasMate, mkUnits, units, doThrow, endRun, startPick, goHome};

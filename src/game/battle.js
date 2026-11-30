@@ -5,7 +5,7 @@ import {$, nf, rnd} from '../core/util.js';
 import {ROLE, mgOf, rgOf} from '../data/cards.js';
 import {EN} from '../data/enemies.js';
 import {draw} from './draw.js';
-import {EAT, EHP, SM_, addLog, byId, income, mkUnits, power} from './run.js';
+import {EAT, EHP, MOB, SM_, addLog, byId, income, mkUnits, power} from './run.js';
 import {burst, quake} from '../ui/fx.js';
 import {dmgBody} from '../ui/parts.js';
 import {render} from '../ui/render.js';
@@ -14,9 +14,9 @@ const TEMPLE=3,RH={戰:2.5,坦:3,射:2,法:2,輔:2},SKN={媽祖:'慈航普渡',�
 const FX=360,BX=230,TX=80,IMGC={};
 const lead=f=>{let b=null;for(const e of S.B.es)if(!e.dead&&f(e)&&(!b||e.x<b.x))b=e;return b};
 function addFx(o){if(o.k==='n'&&S.B.fx.length>140)return;S.B.fx.push(Object.assign({t:0,life:.7},o))}
-function spawnE(k,x){const E=EN[k],B=S.B,e={k,E,x:x||1060,lat:.12+Math.random()*.76,hp:EHP(S.wave)*(E.boss&&S.wave<10?Math.min(E.hp,10):E.hp),atk:EAT(S.wave)*(E.boss&&S.wave<10?Math.min(E.atk,2):E.atk),spd:E.spd*(.9+Math.random()*.2),fly:!!E.fly,boss:!!E.boss,tg:null,cd:.6,hitT:0,dieT:0,dead:false,sk:0};e.mh=e.hp;if(e.boss){e.lat=.5;B.banner={txt:E.n+' 出現！',t:0};B.line=E.n+' 出現了！';snd('gong')}B.es.push(e)}
+function spawnE(k,x){const E=EN[k],B=S.B,e={k,E,x:x||1060,lat:.12+Math.random()*.76,hp:EHP(S.wave)*(E.boss?(S.wave<10?Math.min(E.hp,10):E.hp):E.hp*MOB.hp),atk:EAT(S.wave)*(E.boss?(S.wave<10?Math.min(E.atk,2):E.atk):E.atk*MOB.atk),spd:E.spd*(.9+Math.random()*.2),fly:!!E.fly,boss:!!E.boss,tg:null,cd:.6,hitT:0,dieT:0,dead:false,sk:0};e.mh=e.hp;if(e.boss){e.lat=.5;B.banner={txt:E.n+' 出現！',t:0};B.line=E.n+' 出現了！';snd('gong')}B.es.push(e)}
 function dmgE(e,d,k){const B=S.B;if(e.dead||d<=0)return;if(e.k==='年'){const su=B.us.find(u=>String(u.k)===String(k));if(su&&su.a.n==='鞭炮')d*=3}e.hp-=d;e.hitT=.15;const su2=k==='god'?null:byId(k),nk=k==='god'?k:su2?su2.n:String(S.gone[k]||'').replace('（已移除）','')||'已離隊';S.rd[nk]=(S.rd[nk]||0)+d;S.rdT+=d;if(d>=1)addFx({k:'n',x:e.x,lat:e.lat,txt:nf(d),col:'#ffe08a',fly:e.fly,big:e.boss});if(B.t-B.lastS>.16){snd('hit');B.lastS=B.t}
-if(e.hp<=0){e.dead=true;e.dieT=.5;S.coinE=(S.coinE||0)+(e.boss?20:1);if(e.tg&&e.tg!==B.god&&e.tg.eng)e.tg.eng--;e.tg=null}}
+if(e.hp<=0){e.dead=true;e.dieT=.5;S.coinE=(S.coinE||0)+(e.boss?20:MOB.coin);if(e.tg&&e.tg!==B.god&&e.tg.eng)e.tg.eng--;e.tg=null}}
 function hurt(t,d,q){const B=S.B;if(t.hp<=0)return;t.hp=Math.max(0,t.hp-d);if(!q){t.hitT=.2;addFx({k:'n',x:t.x,lat:t.lat,txt:'-'+nf(d),col:'#ff8a7a'})}
 if(t===B.god){if(B.t-B.lastQ>.6){quake();B.lastQ=B.t}if(t.hp<=0){S.bstate='lost';B.line='廟被攻破了……'}}else if(t.hp<=0){B.es.forEach(e=>{if(e.tg===t)e.tg=null});t.eng=0;B.line=t.a.n+' 倒下了'}}
 function skill(){const B=S.B,g=B.god,gi=gs()-1;B.skG=1;B.banner={txt:SKN[S.god]+'！',t:0};snd('great');
@@ -36,7 +36,7 @@ B.fx.push({k:'b',x:u.x,lat:u.lat,x2:Math.min(1060,u.x+u.rng),l2:tg.lat,t:0,life:
 const TR=.34;
 function taunter(x,l,not){let b=null;for(const u of S.B.us)if(u.tt&&u!==not&&u.hp>0&&Math.abs(u.x-x)<=140&&Math.abs(u.lat-l)<=TR&&(!b||Math.abs(u.lat-l)<Math.abs(b.lat-l)))b=u;return b}
 function tick(dt){const B=S.B,g=B.god;B.t+=dt;B.skG=Math.max(0,B.skG-dt);
-if(B.q.length){B.spawnT-=dt;if(B.spawnT<=0){spawnE(B.q.shift());B.spawnT=Math.max(.45,1.15-S.wave*.06)}}
+if(B.q.length){B.spawnT-=dt;if(B.spawnT<=0){spawnE(B.q.shift());B.spawnT=Math.max(.25,.6-S.wave*.03)}}
 for(const e of B.es){if(e.dead){e.dieT-=dt;continue}e.hitT=Math.max(0,e.hitT-dt);
 if(e.boss){e.sk+=dt;if(e.k==='魈'&&e.sk>=4){e.sk=0;B.us.filter(u=>u.hp>0&&u.x===FX).forEach(u=>hurt(u,e.atk*.4));addFx({k:'r',x:FX+20,lat:.5,rad:200,col:'#ff6a4a',life:.5});quake();B.line='山魈頭目重擊前排！'}
 if(e.k==='虎'&&e.sk>=5){e.sk=0;const back=B.us.filter(u=>u.hp>0&&u.x===BX),tg=back.length?rnd(back):null;if(tg&&e.tg!==tg){if(e.tg&&e.tg!==g&&e.tg.eng)e.tg.eng--;e.tg=tg;tg.eng++;e.txp=tg.x+30;e.tlat=tg.lat;hurt(tg,e.atk*1.5);B.line='虎姑婆撲向後排的'+tg.a.n+'！';quake()}}
@@ -47,7 +47,7 @@ if(e.tg&&e.tg!==g&&e.tg.hp>0&&!e.tg.tt){const T=taunter(e.tg.x,e.tg.lat,e.tg);if
 if(e.tg&&(e.tg===g||e.tg.hp>0)){if(e.tlat!=null)e.lat+=(e.tlat-e.lat)*Math.min(1,dt*4);if(e.txp!=null)e.x+=(e.txp-e.x)*Math.min(1,dt*6);e.cd-=dt;if(e.cd<=0){e.cd=e.boss?1.3:1;const T=e.tg;hurt(T,e.atk);if(e.E.psn&&T!==g&&T.hp>0){T.psn=3;T.pd=e.atk*.5}if(S.bstate!=='running')return}continue}
 e.tg=null;const nx=e.x-(e.E.hop?(Math.floor(B.t*2.2+e.lat*7)%2?e.spd*1.9:0):e.spd)*dt;
 if(!e.fly)for(const L of [FX,BX]){const bx=L+30;if(e.x>=bx&&nx<bx){let c=taunter(L,e.lat,null);if(!c)for(const u of B.us)if(u.hp>0&&u.x===L&&u.eng<u.blk&&(!c||Math.abs(u.lat-e.lat)<Math.abs(c.lat-e.lat)))c=u;if(c){e.tg=c;c.eng++;e.x=bx;e.txp=c.x+30;e.tlat=c.lat+(Math.random()-.5)*.1;break}}}
-if(!e.tg){e.x=nx;if(e.x<=TX+70){e.dead=true;e.dieT=.3;hurt(g,(3+S.wave*.8)*SM_()*(e.boss?4:1));if(g.hp>0)B.line=e.E.n+'衝進廟裡了！';if(S.bstate!=='running')return}}}
+if(!e.tg){e.x=nx;if(e.x<=TX+70){e.dead=true;e.dieT=.3;hurt(g,(3+S.wave*.8)*SM_()*(e.boss?4:MOB.leak));if(g.hp>0)B.line=e.E.n+'衝進廟裡了！';if(S.bstate!=='running')return}}}
 B.es=B.es.filter(e=>!e.dead||e.dieT>0);
 for(const u of B.us){if(u.hp<=0)continue;u.atkT=Math.max(0,u.atkT-dt);u.hitT=Math.max(0,u.hitT-dt);if(u.psn>0){u.psn-=dt;hurt(u,u.pd*dt,1);if(u.hp<=0)continue}if(u.dz>0){u.dz-=dt;continue}u.cd-=dt;if(u.cd>0)continue;
 if(u.heal){let tg=g.hp>0&&g.hp<g.mh?g:null;for(const v of B.us)if(v.hp>0&&v.hp<v.mh&&(!tg||v.hp/v.mh<tg.hp/tg.mh))tg=v;if(tg){const h=2+u.mh*.6;tg.hp=Math.min(tg.mh,tg.hp+h);addFx({k:'n',x:tg.x,lat:tg.lat,txt:'+'+nf(h),col:'#7dff9c'})}u.cd=3;continue}
