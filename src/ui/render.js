@@ -1,6 +1,6 @@
 // 依目前狀態重畫畫面
 import {setMood} from '../audio/music.js';
-import {G, LPH, META, S, TL, gs, setLPH} from '../core/state.js';
+import {G, LPH, MAXTL, META, S, TL, XPN, gs, setLPH} from '../core/state.js';
 import {$, fmt, stars} from '../core/util.js';
 import {TIERS, ico} from '../data/cards.js';
 import {SM} from '../data/gods.js';
@@ -13,7 +13,7 @@ import {V} from './views.js';
 
 function render(){
 const RUN=['god','deck','pick','throw','battle'].includes(S.phase),PRE=S.phase==='god'||S.phase==='deck',st=[];if(S.god&&RUN)st.push('<span class="chip">🏯 '+S.god+'</span>');
-if(!RUN)st.push('<span class="chip">🏮 廟埕 <b>Lv'+TL()+'</b></span><span class="chip">🪔 香火 <b>'+META.inc+'</b></span><span class="chip">🪙 金幣 <b>'+META.gold+'</b></span>');
+if(!RUN)st.push('<button class="chip cb" data-act="modal" data-k="tl">🏮<span class="cl"> 廟埕</span> <b>Lv'+TL()+'</b><span class="tlbar mini"><i style="width:'+(TL()<MAXTL?META.xp/XPN(TL())*100:100)+'%"></i></span></button><button class="chip cb" data-act="modal" data-k="inc">🪔<span class="cl"> 香火</span> <b>'+META.inc+'</b></button><button class="chip cb" data-act="modal" data-k="gold">🪙<span class="cl"> 金幣</span> <b>'+META.gold+'</b></button>');
 if(RUN&&!PRE)st.push('<span class="chip">📍 '+S.lvl+'</span>');
 if(RUN&&!PRE)st.push('<span class="chip">⚔️ 第 <b>'+S.wave+'</b> / 10 波'+(S.foe&&S.foe.boss?'・BOSS':'')+'</span>');
 if(RUN&&!PRE)st.push('<span class="chip">🧧 <b>'+S.gold+'</b></span><span class="chip">怨氣<span class="meter">'+[1,2,3].map(k=>'<i class="'+(k<=S.grudge?'on':'')+'"></i>').join('')+'</span></span>');

@@ -1,9 +1,10 @@
 // 彈出視窗
-import {META, S, TL} from '../core/state.js';
+import {MAXTL, META, S, TL, XPN} from '../core/state.js';
 import {stars} from '../core/util.js';
 import {CCOST, CNEED, CSM, POOL_N, ROLE, TN, ico} from '../data/cards.js';
 import {EN, bossOf, midOf} from '../data/enemies.js';
-import {CH, LV_, lvName, lvOpen, lvRec, lvXp} from '../data/levels.js';
+import {CH, LV_, lvName, lvOpen, lvRec, lvXp, perkTxt} from '../data/levels.js';
+import {GCOST} from '../data/gods.js';
 import {canUp} from '../game/meta.js';
 import {dmgBody, effH, prep, sndBtns} from './parts.js';
 
@@ -14,6 +15,9 @@ const need=CNEED[c.lv],at=s=>({...p,a:p.a*CSM[s],h:p.h*CSM[s],g:p.g?p.g*CSM[s]:p
 pause:()=>'<h3>⏸ 暫停</h3><div class="mcol"><button class="b" data-act="modal">▶ 繼續遊戲</button><button class="b alt" data-act="quit">'+(S.confirmQuit?'再按一次確定結束'+(S.phase==='god'||S.phase==='deck'?'':'（守住 '+(S.wave-1)+' 波，依此結算香火和金幣）'):'結束這局，回廟埕')+'</button>'+sndBtns()+'</div>',
 sound:()=>'<h3>🔊 聲音</h3><div class="mcol">'+sndBtns()+'</div>',
 prep:()=>'<h3>🧰 整備</h3>'+prep(),
+tl:()=>{const l=TL(),mx=l>=MAXTL;let ps='';for(let k=2;k<=MAXTL;k++)ps+='<li class="'+(k<=l?'got':k===l+1?'nx':'')+'"><b>Lv'+k+'</b>'+(k<=l?' ✓ ':' ')+perkTxt(k)+'</li>';return '<h3>🏮 廟埕 Lv'+l+'</h3><div class="tlline">經驗<span class="tlbar"><i style="width:'+(mx?100:META.xp/XPN(l)*100)+'%"></i></span>'+(mx?'MAX':META.xp+' / '+XPN(l))+'</div><p class="note">廟埕是你的大本營。<b>過關</b>就會拿到廟埕經驗（沒過關不算），經驗滿了廟埕升級，廟會變得更耐打，還會解鎖新東西。</p><ul class="perks">'+ps+'</ul>'},
+inc:()=>'<h3>🪔 香火</h3><p class="note">用來<b>求籤</b>：抽兵將籤，也有機會請到神明。求一次 10、五連抽 45。</p><p class="note">怎麼拿：每局結束時依守住的波數結算，每波 10，通關再 +50，關卡越難給越多。</p><div class="mcol"><button class="b gold" data-act="shrine">🏮 去求籤</button></div>',
+gold:()=>'<h3>🪙 金幣</h3><p class="note">用來<b>升級</b>：兵將籤升星（★2 要 '+CCOST[1]+'、★3 要 '+CCOST[2]+'），神明升階（二階 '+GCOST[1]+'、三階 '+GCOST[2]+'）。碎片湊滿後再花金幣升級。</p><p class="note">怎麼拿：戰鬥中打倒妖怪 +1、BOSS +20、每守住一波 +（5＋波數），通關再 +50，關卡越難給越多。局結束一起帶回。</p><p class="note">戰鬥中的 🧧 香油錢只在那一局用，和金幣不同。</p><div class="mcol"><button class="b gold" data-act="shrine">⬆️ 去升級</button></div>',
 dmg:()=>'<h3>📊 傷害統計</h3><div id="dmgbox">'+dmgBody()+'</div>',
 help:()=>'<h3>❓ 玩法</h3><p class="note">廟埕中間由左到右是一關一關的關卡（◀ ▶ 可以翻頁），每關 10 波，打通才會解鎖下一關；第 5、10 波會有 BOSS。</p><p class="note">在「求籤」花香火抽兵將籤，收集越多、組合越多。出征前從籤譜挑 4 支籤放進籤筒，這一局只會抽到籤筒裡的籤。重複抽到的籤會變成碎片，碎片湊滿再花金幣就能升星，數值永久提升。</p><p class="note">🧧 香油錢：只在這一局裡用（重抽、免陰筊、加持筊），局結束就歸零。🪔 香火：局結束依守住的波數給，用來求籤。🪙 金幣：戰鬥中打倒妖怪（BOSS 給更多）、守住每一波都會累積，局結束帶回，用來幫籤升星（★2 要 100、★3 要 300）和神明升階（二階 500、三階 1500）。</p>'+'<p class="note">打完一局帶回香火，在這裡開神明包、湊碎片、幫神明升階，準備好再出發。升階會提高神明本身的攻擊和血量（二階 ×1.3、三階 ×1.7），也會強化祂的規則。</p><p class="note">只有過關才拿得到廟埕經驗（第一關 +100、第二關 +200）。打不過時，靠香火升階神明再來。每升一級廟的血量 +10%。</p><p class="note">神明和兵將籤在同一個「求籤」裡：神明只有 2.5% 的機率，但誠心值每求一次 +1，滿 40 必定請到神明。一開始只有土地公坐鎮。</p>'};
 

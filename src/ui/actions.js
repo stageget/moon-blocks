@@ -43,7 +43,7 @@ mergeArmy:(i,k)=>{if(S.bstate!=='ready')return;const [a,b]=String(k).split(',').
 sellArmy:(i,k)=>{if(S.bstate!=='ready')return;const u=byId(k);if(u){sell(u);render()}},
 pos:(i,k)=>{if(S.phase!=='battle'||S.bstate!=='ready'||k==='god')return;{const u=byId(k);if(u)u.pos=u.pos==='f'?'b':'f'}render()},
 home:()=>goHome(),
-shrine:()=>{S.phase='shrine';S.packRes=null;S.drawRes=null;S.confirmReset=false;render()},
+shrine:()=>{S.phase='shrine';S.modal=null;S.packRes=null;S.drawRes=null;S.confirmReset=false;render()},
 records:()=>{S.phase='records';S.confirmReset=false;S.confirmWipe=false;render()},
 wipe:()=>{if(!S.confirmWipe){S.confirmWipe=true;render();return}setCDOC(null);try{Object.keys(localStorage).filter(k=>k.startsWith('jiao-')).forEach(k=>localStorage.removeItem(k))}catch(e){}try{Object.keys(sessionStorage).filter(k=>k.startsWith('jiao-')).forEach(k=>sessionStorage.removeItem(k))}catch(e){}location.reload()},
 modal:(i,k)=>{S.modal=k||null;S.confirmQuit=false;render()},
