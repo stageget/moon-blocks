@@ -1,5 +1,5 @@
 // 按鈕動作（data-act 對應的處理）
-import {godDemo} from './godfx.js';
+import {godDemo, unitDemo} from './godfx.js';
 import {BGM, audioIcon, musicOff, musicOn, setBGM} from '../audio/music.js';
 import {MUTE, setMUTE, snd} from '../audio/sfx.js';
 import {CDOC, LITE, META, S, TL, gst, norm, save, setCDOC, setLITE, setMETA} from '../core/state.js';
@@ -23,6 +23,8 @@ draw:i=>{const n=i===5?5:1,cost=n===5?45:10;if(META.inc<cost)return;META.inc-=co
 if(!c){META.cards[q.n]={lv:1,sh:0};res.push({n:q.n,nw:1})}else if(c.lv>=3){META.inc+=3;res.push({n:q.n,rf:1})}else{c.sh++;res.push({n:q.n})}}
 S.drawRes=res;save();addLog('求籤：'+res.map(x=>(x.god||x.n)+(x.nw?'（新）':'')).join('、'));render();const gd=res.some(x=>x.god);snd(gd||res.some(x=>x.nw)?'great':'good');if(gd)snd('gong');burst('.dres',gd?44:res.some(x=>x.nw)?26:12,gd?['✨','🌟','🏮','🎆']:['✨','⭐','🎋'],gd?220:150)},
 card:(i,k)=>{S.mcard=k;S.modal='card';render()},
+unitfx:(i,k)=>{S.mufx={n:k,lv:+i||1,back:S.modal==='offer'?'offer':'card'};S.modal='unitfx';render();unitDemo(k,+i||1)},
+unitback:()=>{S.modal=S.mufx&&S.mufx.back||null;render()},
 godfx:(i,k)=>{S.mgod=k;S.modal='godfx';render();godDemo(k)},
 offinfo:i=>{S.moff=+i;S.modal='offer';render()},
 cup:(i,k)=>{const c=META.cards[k];if(!canUp(k))return;META.gold-=CCOST[c.lv];c.sh-=CNEED[c.lv];c.lv++;save();addLog('「'+k+'」升到 '+c.lv+' 星');render();snd('great')},

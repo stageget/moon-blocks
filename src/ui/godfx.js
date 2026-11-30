@@ -1,7 +1,7 @@
-// 求籤頁的神威展示：在彈窗裡放一個小戰場，循環播放神明的神威特效（不影響存檔和戰鬥）
+// 彈窗裡的小戰場展示（不影響存檔和戰鬥）：godDemo 循環播放神威特效，unitDemo 讓一支兵將實際打妖怪給你看
 import {S} from '../core/state.js';
 import {$} from '../core/util.js';
-import {POOL_N, ROLE, rgOf} from '../data/cards.js';
+import {CSM, POOL_N, ROLE, mgOf, rgOf} from '../data/cards.js';
 import {EN} from '../data/enemies.js';
 import {BX, FX, TX, skFxOf} from '../game/battle.js';
 import {draw} from '../game/draw.js';
@@ -20,4 +20,26 @@ function godDemo(god){const B={t:0,gn:god,stage:0,god:{x:TX,lat:.5,hp:100,mh:100
   draw(cv,B);requestAnimationFrame(loop)};
  requestAnimationFrame(loop)}
 
-export {godDemo};
+// 兵將試看：妖怪從上方走來，兵將用自己的攻擊方式（近戰、射箭、法術爆炸／連鎖、補血）攻擊
+function unitDemo(n,lv){const p=POOL_N[n],a={...p,tier:'norm',lv:1},R=ROLE[p.t],m=CSM[lv||1]||1,atk=Math.max(1,p.a*m),mg=mgOf(p),heal=p.sp==='heal';
+ const me={...unit(n,R.pos==='f'?FX:BX,.5,'me'),a,atk},ally=heal?unit('石敢當',FX,.5,'al'):null;if(ally)ally.hp=40;me.rng=rgOf(p);
+ const B={t:0,gn:'土地公',stage:0,god:{x:TX,lat:.5,hp:100,mh:100,hitT:0},pr:[],fx:[],banner:null,skG:0,us:ally?[me,ally]:[me],es:[],sp:.3,cd:.5};
+ const cv=$('demo');if(!cv)return;const r=cv.getBoundingClientRect(),d=Math.min(1.5,window.devicePixelRatio||1);cv.width=Math.max(1,Math.round(r.width*d));cv.height=Math.max(1,Math.round(r.height*d));
+ const add=o=>B.fx.push(Object.assign({t:0,life:.7},o)),num=(e,v,col)=>add({k:'n',x:e.x,lat:e.lat,txt:(col?'+':'')+Math.round(v),col:col||'#ffe08a',fly:e.fly});
+ const hit=(e,v)=>{if(e.dead)return;e.hp-=v;e.hitT=.15;num(e,v);if(e.hp<=0){e.dead=true;e.dieT=.5}};
+ const KS=['妖','狐','水','飛'];let ki=0,last=0;
+ const loop=ts=>{if(!document.body.contains(cv)||S.modal!=='unitfx')return;const dt=last?Math.min(.05,(ts-last)/1000):0;last=ts;B.t+=dt;
+  B.sp-=dt;if(B.sp<=0&&B.es.filter(e=>!e.dead).length<5){B.sp=1.1;const k=KS[ki++%KS.length];B.es.push({...foe(k,1060,.25+Math.random()*.5),hp:atk*3,mh:atk*3})}
+  for(const e of B.es){e.hitT=Math.max(0,e.hitT-dt);if(e.dead){e.dieT-=dt;continue}const stop=me.x+(R.mel?40:90);if(e.x>stop)e.x-=(e.k==='狐'?150:e.k==='水'?60:100)*dt}
+  B.es=B.es.filter(e=>!e.dead||e.dieT>0);me.atkT=Math.max(0,me.atkT-dt);if(ally){ally.hitT=Math.max(0,ally.hitT-dt);ally.hp=Math.max(10,ally.hp-6*dt)}
+  B.cd-=dt;if(B.cd<=0){if(heal){if(ally){const h=20+ally.mh*.6;ally.hp=Math.min(ally.mh,ally.hp+h);num(ally,h,'#7dff9c');me.atkT=.2}B.cd=3}
+   else{let tg=null;for(const e of B.es)if(!e.dead&&e.x<=me.x+me.rng+(R.mel?30:0)&&(!tg||e.x<tg.x))tg=e;
+    if(tg){B.cd=R.cd;me.atkT=.2;if(mg&&mg.m==='chain'){const pts=[{x:me.x,lat:me.lat},{x:tg.x,lat:tg.lat}],hs=[tg];let v=atk;hit(tg,v);for(const e of B.es)if(hs.length<mg.n&&!e.dead&&!hs.includes(e)){v*=.85;hit(e,v);hs.push(e);pts.push({x:e.x,lat:e.lat})}add({k:'z',pts,life:.28,x:tg.x,lat:tg.lat})}
+     else if(mg){B.pr.push({x:me.x,lat:me.lat,t:tg,tx:tg.x,tl:tg.lat,d:atk,ty:'orb',mg})}else if(R.proj){B.pr.push({x:me.x,lat:me.lat,t:tg,tx:tg.x,tl:tg.lat,d:atk,ty:R.proj})}else hit(tg,atk)}else B.cd=.2}}
+  for(const pr of B.pr){if(!pr.t.dead){pr.tx=pr.t.x;pr.tl=pr.t.lat}const dx=pr.tx-pr.x,dl=(pr.tl-pr.lat)*240,ds=Math.hypot(dx,dl),st=(pr.ty==='orb'?650:950)*dt;
+   if(ds<=st){pr.done=true;if(pr.mg){const row=B.es.filter(e=>!e.dead&&Math.abs(e.x-pr.tx)<=110&&Math.abs(e.lat-pr.tl)<=.25).slice(0,pr.mg.n||3);row.forEach(e=>hit(e,pr.d));add({k:'r',x:pr.tx,lat:pr.tl,rad:110,col:'#c79bff',life:.35})}else hit(pr.t,pr.d)}else{pr.x+=dx/ds*st;pr.lat+=dl/ds*st/240}}
+  B.pr=B.pr.filter(pr=>!pr.done);for(const f of B.fx)f.t+=dt;B.fx=B.fx.filter(f=>f.t<f.life);
+  draw(cv,B);requestAnimationFrame(loop)};
+ requestAnimationFrame(loop)}
+
+export {godDemo, unitDemo};
