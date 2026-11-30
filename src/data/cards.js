@@ -22,7 +22,7 @@ const ROLE={戰:{n:'戰士',pos:'f',mel:1,cd:1,blk:2,rng:90},坦:{n:'坦克',pos
 // 數值放大 10 倍（攻擊、血量），讓傷害數字比較可觀；妖怪、廟、補血也一起乘 SCALE
 const SCALE=10;POOL.forEach(p=>{p.a*=SCALE;p.h*=SCALE});
 // 上上籤專屬能力：每種能力的數值依階級（一階／二階／三階）變強，battle.js 讀 SSV、詳情顯示 SS
-const SSV={thunder:{r:[90,120,120],bolts:[3,3,5]},pierce:{n:[3,3,4],kb:[60,60,90]},bell:{dr:[.3,.3,.4],sh:[.4,.4,.6]},fortune:{p:[.15,.2,.25]},crit:{p:[.25,.3,.35],m:2.5},berserk:{m:[2,2.5,3]},luck:{p:[.1,.15,.2],c:[5,4,3]},curse:{v:[.2,.25,.3],t:4},well:{g:[10,20,30],dr:.2},gate:{dr:[0,.15,.3]},talis:{fail:[.15,.1,.05],dur:[1,1.3,1.6],w:{fire:.35,ice:.25,stun:.15,bolt:.10}}};
+const SSV={thunder:{r:[90,120,120],bolts:[3,3,5]},pierce:{n:[3,3,4],kb:[60,60,90]},bell:{dr:[.3,.3,.4],sh:[.4,.4,.6]},fortune:{p:[.15,.2,.25]},crit:{p:[.25,.3,.35],m:2.5},berserk:{m:[2,2.5,3]},luck:{p:[.1,.15,.2],c:[5,4,3]},curse:{v:[.2,.25,.3],t:4},well:{g:[10,20,30],dr:.2},gate:{dr:[0,.15,.3],doors:[1,2,2]},talis:{fail:[.15,.1,.05],dur:[1,1.3,1.6],w:{fire:.35,ice:.25,stun:.15,bolt:.10}}};
 const pc=x=>Math.round(x*100)+'%';
 const SS={thunder:{n:'天雷',d:l=>'攻擊改成從天而降的落雷，打中目標周圍一圈的所有妖怪；每第 3 次攻擊再隨機連劈 '+SSV.thunder.bolts[l-1]+' 道雷'},
  pierce:{n:'長槍貫穿',d:l=>'每次攻擊刺穿一直線，最多打到 '+SSV.pierce.n[l-1]+' 隻，並把妖怪往後推'},
@@ -34,7 +34,7 @@ const SS={thunder:{n:'天雷',d:l=>'攻擊改成從天而降的落雷，打中�
  curse:{n:'厄運纏身',d:l=>'被黑貓打中的妖怪會被詛咒 '+SSV.curse.t+' 秒，期間受到的所有傷害 +'+pc(SSV.curse.v[l-1])},
  well:{n:'枯井見底',d:l=>'戰鬥中香油錢少於 '+SSV.well.g[l-1]+' 時，自動嘲諷附近的妖怪，受到的傷害 -'+pc(SSV.well.dr)+'；錢多了就自動關掉'},
  talis:{n:'亂畫符',d:l=>'每次攻擊隨機丟一種符：火符（範圍爆炸）、冰符（減速）、定身符（定住）、雷符（3 倍傷害）；有 '+pc(SSV.talis.fail[l-1])+' 機率畫壞炸到自己'},
- gate:{n:'門神鎮守',d:l=>'門神這一排擋怪沒有上限，連會飛的妖怪、BOSS 也過不去，全部被擋下來打門神'+(SSV.gate.dr[l-1]?'；受到的傷害 -'+pc(SSV.gate.dr[l-1]):'')},
+ gate:{n:'門神鎮守',d:l=>'門神這一排擋怪沒有上限，連會飛的妖怪、BOSS 也過不去，全部被擋下來打門神'+(SSV.gate.dr[l-1]?'；受到的傷害 -'+pc(SSV.gate.dr[l-1]):'')+'；門可以擋下 '+SSV.gate.doors[l-1]+' 次 BOSS 的衝撞或撲擊，每波會修好'},
  crit:{n:'洞察弱點',d:l=>'優先瞄準 BOSS；每次攻擊有 '+pc(SSV.crit.p[l-1])+' 機率暴擊，造成 2.5 倍傷害'}};
 // 籤等：五種，由好到壞；RATE 是求籤時抽到各籤等的機率，RCM 是升星金幣倍率（好籤升級比較貴）
 // 求籤價格：單抽 100 香火、十抽 880 香火（88 折）
