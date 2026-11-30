@@ -452,3 +452,4 @@ button.gcard:hover,button.gcard:focus-visible{transform:translateY(-6px);box-sha
 .fc em{font-style:normal;font-size:10.5px;line-height:1.25;color:#f3dcc0}
 .selc2 .srow .rec{flex:1}
 .lvd{flex:none;background:none;border:1px solid #c99a4b88;border-radius:999px;padding:6px 12px;color:#ffd36a;font:700 13px "Noto Serif TC",serif;cursor:pointer}.lvd:active{background:#ffffff14}
+.lvinfo .tips{margin:6px 0}.lvinfo .tips ul{margin:4px 0 0;padding-left:20px;display:grid;gap:3px;font-size:13px;line-height:1.45}

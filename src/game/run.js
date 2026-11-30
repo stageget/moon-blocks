@@ -12,7 +12,7 @@ import {burst} from '../ui/fx.js';
 import {render} from '../ui/render.js';
 
 const mult=u=>TIERS[u.tier].m*LV[u.lv||1];
-const LTH=k=>{const L=LV_[k]||LVS[0],th=themeOf(k);return L.i===10?{...th,tip:th.tip+'｜關底 BOSS 年獸：怕鞭炮，鞭炮傷害 ×3'}:th};
+const LTH=k=>themeOf(k);
 function waveList(w){const n=4+2*w,L=[],W=LTH(S.lvl).w,ks=Object.keys(W),tot=ks.reduce((s,k)=>s+W[k],0);for(let i=0;i<n;i++){let x=Math.random()*tot,k=ks[0];for(const q of ks){x-=W[q];if(x<=0){k=q;break}}L.push(k)}if(w===5)L.splice(Math.floor(n*.6),0,bossOf(S.lvl));if(w===10)L.push(bossOf(S.lvl));return L}
 function enemy(w){const boss=w===5||w===10;return{boss,name:w===5||w===10?EN[bossOf(S.lvl)].n:'妖群',list:waveList(w)}}
 const EHP=w=>(7+w*w*.9+w*3)*SM_(),EAT=w=>(1.5+w*.8)*SM_();
