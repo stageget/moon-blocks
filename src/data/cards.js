@@ -1,6 +1,6 @@
 // 兵將籤資料：籤池、職業、稀有度、升星需求
 const POOL=[
-{n:'天兵',r:'上上',t:'戰',a:10,h:19,rg:110},{n:'雷公',r:'上上',t:'法',a:9,h:4,rg:360,mg:{n:4,m:'chain'}},{n:'金甲神將',r:'上上',t:'坦',a:4,h:38,tt:1},{n:'招財童子',r:'上上',t:'輔',a:2,h:4,g:20},{n:'千里眼',r:'上上',t:'射',a:9,h:5,rg:560},
+{n:'天兵',r:'上上',t:'戰',a:10,h:19,rg:110,ss:'pierce'},{n:'雷公',r:'上上',t:'法',a:9,h:4,rg:360,ss:'thunder'},{n:'金甲神將',r:'上上',t:'坦',a:4,h:38,tt:1,ss:'bell'},{n:'招財童子',r:'上上',t:'輔',a:2,h:4,g:20,ss:'fortune'},{n:'千里眼',r:'上上',t:'射',a:9,h:5,rg:560,ss:'crit'},
 {n:'小鬼兵',r:'中',t:'戰',a:4,h:8},{n:'鄉勇',r:'中',t:'戰',a:4,h:9},{n:'八家將',r:'上',t:'戰',a:6.7,h:12.3,rg:100},{n:'順風耳',r:'上',t:'射',a:5.6,h:4.5,rg:400},{n:'八卦鏡',r:'中',t:'法',a:5,h:3,rg:340,mg:{n:3,m:'beam'}},{n:'風獅爺',r:'上',t:'坦',a:2.2,h:24.6,tt:1},{n:'石獅',r:'中',t:'戰',a:5,h:10},{n:'弓兵',r:'中',t:'射',a:4,h:4,rg:400},{n:'符咒',r:'中',t:'法',a:4,h:2,rg:320,mg:{n:3,m:'blast'}},{n:'鞭炮',r:'中',t:'法',a:6,h:1,rg:260,mg:{n:5,m:'blast',r:140}},
 {n:'石敢當',r:'中',t:'坦',a:1,h:18},{n:'門神',r:'上',t:'坦',a:2.2,h:22.4},{n:'竹籬',r:'中',t:'坦',a:0,h:16},
 {n:'香爐',r:'中',t:'輔',a:0,h:3,g:4},{n:'廟公',r:'中',t:'輔',a:1,h:5,g:2,sp:'heal'},{n:'燈籠',r:'中',t:'輔',a:1,h:2,sp:'atk10'},{n:'平安符',r:'中',t:'輔',a:0,h:3,sp:'hp15'},
@@ -16,14 +16,22 @@ const IC={千里眼:'👁️',順風耳:'👂',鄉勇:'🧑‍🌾',八家將:'�
 const ico=n=>IC[n]||'✦',TN={戰:'戰士',坦:'坦克',射:'射手',法:'法師',輔:'輔助'};
 const TC={戰:'#d8452f',坦:'#3f78c4',射:'#2f9a5b',法:'#8a55c9',輔:'#d9a21b'};
 const rgOf=p=>p.rg||ROLE[p.t].rng,mgOf=p=>p.mg||(p.t==='法'?{n:3,m:'blast'}:null),RL=r=>r<150?'近':r<=350?'中':r<=450?'遠':'超遠',MGT={blast:'爆炸',chain:'連鎖',beam:'貫穿'};
-const aDesc=p=>p.sp==='heal'?'治療隊友':mgOf(p)?'最多 '+(mgOf(p).n||'1–5')+' 隻・'+MGT[mgOf(p).m]:'單體';
+const aDesc=p=>p.ss==='thunder'?'落雷・小範圍':p.ss==='pierce'?'貫穿・最多 '+SSV.pierce.n[(p.lv||1)-1]+' 隻':p.sp==='heal'?'治療隊友':mgOf(p)?'最多 '+(mgOf(p).n||'1–5')+' 隻・'+MGT[mgOf(p).m]:'單體';
 const ROLE={戰:{n:'戰士',pos:'f',mel:1,cd:1,blk:2,rng:90},坦:{n:'坦克',pos:'f',mel:1,cd:1.3,blk:3,rng:80},射:{n:'射手',pos:'b',cd:1.1,rng:430,proj:'arrow',blk:1},法:{n:'法師',pos:'b',cd:1.8,rng:330,proj:'orb',aoe:75,blk:1},輔:{n:'輔助',pos:'b',cd:1.5,rng:260,proj:'arrow',blk:1}};
 
 // 數值放大 10 倍（攻擊、血量），讓傷害數字比較可觀；妖怪、廟、補血也一起乘 SCALE
 const SCALE=10;POOL.forEach(p=>{p.a*=SCALE;p.h*=SCALE});
+// 上上籤專屬能力：每種能力的數值依階級（一階／二階／三階）變強，battle.js 讀 SSV、詳情顯示 SS
+const SSV={thunder:{r:[90,120,120],bolts:[3,3,5]},pierce:{n:[3,3,4],kb:[30,30,50]},bell:{dr:[.3,.3,.4],sh:[.4,.4,.6]},fortune:{p:[.15,.2,.25]},crit:{p:[.25,.3,.35],m:2.5}};
+const pc=x=>Math.round(x*100)+'%';
+const SS={thunder:{n:'天雷',d:l=>'攻擊改成從天而降的落雷，打中目標周圍一圈的所有妖怪；每第 3 次攻擊再隨機連劈 '+SSV.thunder.bolts[l-1]+' 道雷'},
+ pierce:{n:'長槍貫穿',d:l=>'每次攻擊刺穿一直線，最多打到 '+SSV.pierce.n[l-1]+' 隻，並把妖怪往後推'},
+ bell:{n:'金鐘罩',d:l=>'受到的傷害減少 '+pc(SSV.bell.dr[l-1])+'；每波第一次血量低於一半時，張開金色護罩吸收傷害'},
+ fortune:{n:'招財進寶',d:l=>'小怪被打倒時，有 '+pc(SSV.fortune.p[l-1])+' 機率掉落 1 香油錢'},
+ crit:{n:'洞察弱點',d:l=>'優先瞄準 BOSS；每次攻擊有 '+pc(SSV.crit.p[l-1])+' 機率暴擊，造成 2.5 倍傷害'}};
 // 籤等：五種，由好到壞；RATE 是求籤時抽到各籤等的機率，RCM 是升星金幣倍率（好籤升級比較貴）
 // 求籤價格：單抽 100 香火、十抽 880 香火（88 折）
 const DRAW1=100,DRAW10=880;
 const RAR=['上上','上','中','下','下下'],RATE={上上:.06,上:.14,中:.52,下:.18,下下:.10},RCM={上上:2,上:1.5,中:1,下:1,下下:1.5},MAXST=5;
 const ccost=(n,lv)=>Math.round(CCOST[lv]*(RCM[POOL_N[n].r]||1));
-export {DRAW1, DRAW10, RAR, RATE, RCM, MAXST, ccost, SCALE, POOL, POOL_N, STARTER, CSM, CNEED, CCOST, TIERS, LV, LVN, SP, DSZ, ico, TN, TC, rgOf, mgOf, RL, aDesc, ROLE};
+export {SS, SSV, DRAW1, DRAW10, RAR, RATE, RCM, MAXST, ccost, SCALE, POOL, POOL_N, STARTER, CSM, CNEED, CCOST, TIERS, LV, LVN, SP, DSZ, ico, TN, TC, rgOf, mgOf, RL, aDesc, ROLE};

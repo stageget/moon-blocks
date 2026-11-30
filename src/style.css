@@ -487,3 +487,4 @@ button.gcard:hover,button.gcard:focus-visible{transform:translateY(-6px);box-sha
 .r-上 .cap,.r-上 .cap2{background:linear-gradient(#ffb070,#d8642a);color:#4a1206}.r-下 .cap,.r-下 .cap2{background:#5a5a72;color:#e6e6f4}
 .r-上.stick{box-shadow:0 0 12px #ff9a5acc,0 8px 16px #0007}.dr2.r-上{box-shadow:0 0 10px #ff9a5a,0 4px 0 #0005}
 .lkn{font-size:12px;font-weight:500;margin-left:6px;opacity:.8}
+.stbl td b{color:#b3201f}
