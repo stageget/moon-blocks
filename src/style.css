@@ -489,3 +489,7 @@ button.gcard:hover,button.gcard:focus-visible{transform:translateY(-6px);box-sha
 .lkn{font-size:12px;font-weight:500;margin-left:6px;opacity:.8}
 .stbl td b{color:#b3201f}
 .luckn{font-size:12.5px;font-weight:700;color:#2f7d4f;margin-top:2px}
+/* 戰場浮動按鈕縮小、半透明，避免擋到兵將和妖怪 */
+.fbtns{right:6px;top:6px;gap:5px}
+.fb{width:34px;height:34px;border-radius:9px;border:1.5px solid rgba(224,165,38,.55);background:rgba(40,16,8,.42);box-shadow:none;font-size:13px;opacity:.82;backdrop-filter:none}
+.fb small{font-size:8px;color:rgba(243,220,192,.9)}.fb:active{opacity:1;transform:scale(.94)}
