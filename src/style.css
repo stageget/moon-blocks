@@ -493,3 +493,11 @@ button.gcard:hover,button.gcard:focus-visible{transform:translateY(-6px);box-sha
 .fbtns{right:6px;top:6px;gap:5px}
 .fb{width:34px;height:34px;border-radius:9px;border:1.5px solid rgba(224,165,38,.55);background:rgba(40,16,8,.42);box-shadow:none;font-size:13px;opacity:.82;backdrop-filter:none}
 .fb small{font-size:8px;color:rgba(243,220,192,.9)}.fb:active{opacity:1;transform:scale(.94)}
+/* 笑筊換籤提示 */
+.swapfx{margin:8px auto 4px;max-width:420px;padding:10px 14px;border-radius:14px;background:linear-gradient(#fff3c4,#ffe08a);border:2px solid #e0a526;box-shadow:0 0 18px #ffd36a99;text-align:center;color:#5a1208;animation:swapIn .5s cubic-bezier(.2,1.6,.4,1) .7s both}
+.swapfx b{font:900 17px "Noto Serif TC",serif}.swapfx small{display:block;font-size:12px;margin-top:2px}
+.swapfx .sw{display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 0 2px}
+.swapfx .sa,.swapfx .sb{display:flex;flex-direction:column;align-items:center;font-style:normal}.swapfx .sa{opacity:.55;filter:grayscale(.6)}
+.swapfx .spr{width:48px;height:50px}.swapfx i{font-style:normal;font-weight:900;font-size:13px}.swapfx .sb i{color:#b3201f}
+.swapfx .arr{font-size:24px;color:#b3201f;animation:swapArr 1s ease-in-out infinite}
+@keyframes swapIn{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}@keyframes swapArr{50%{transform:translateX(4px)}}

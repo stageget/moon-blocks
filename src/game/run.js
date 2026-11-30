@@ -20,7 +20,7 @@ function waveList(w){const n=12+6*w,L=[],W=LTH(S.lvl).w,ks=Object.keys(W),tot=ks
 function enemy(w){const boss=w===5||w===10;return{boss,name:w===5||w===10?enName(bossOf(S.lvl),chOf(S.lvl)):'妖群',list:waveList(w)}}
 const EHP=w=>(7+w*w*.9+w*3)*SM_()*SCALE,EAT=w=>(1.5+w*.8)*SM_()*SCALE;
 const SM_=()=>(LV_[S.lvl]||LVS[0]).m;
-function drawOne(){const D=(S.deck&&S.deck.length?S.deck:owned()).map(n=>POOL_N[n]).filter(Boolean),W={上上:.7,上:.85,中:1,下:.9,下下:.8};let x=Math.random()*D.reduce((s,q)=>s+W[q.r],0),p=D[D.length-1];for(const q of D){x-=W[q.r];if(x<=0){p=q;break}}
+function drawOne(ex){let D=(S.deck&&S.deck.length?S.deck:owned()).map(n=>POOL_N[n]).filter(Boolean);if(ex&&D.some(q=>q.n!==ex))D=D.filter(q=>q.n!==ex);/* ex：笑筊換籤時排除原本那支 */const W={上上:.7,上:.85,中:1,下:.9,下下:.8};let x=Math.random()*D.reduce((s,q)=>s+W[q.r],0),p=D[D.length-1];for(const q of D){x-=W[q.r];if(x<=0){p=q;break}}
 const st=cst(p.n),m=CSM[st];return{...p,a:p.a*m,h:p.h*m,g:p.g?p.g*m:p.g,star:st}}
 function offer(){S.offer=[drawOne(),drawOne(),drawOne()];snd('draw')}
 function perWave(){return S.god==='土地公'?(gs()>=3?4:3):2}
@@ -57,7 +57,7 @@ function doThrow(){snd('clack');const L=luckOf();let r=toss(),ward=false;if(L&&L
 S.bless=false;S.lastRes=r;S.anim=true;const c=S.cur;let sub;
 if(S.streak===0){
 if(r==='聖'){c.tier='norm';S.streak=1;S.tstate='streak';sub='一平一凸，神明同意。要收手，還是再擲拚金籤？'}
-else if(r==='笑'){if(Math.random()<.5){c.tier='mut';sub='神明笑而不答……籤變異強化了！'}else{const o=drawOne();S.cur={...o,tier:'norm'};sub='神明笑而不答……「'+c.n+'」變成了「'+o.n+'」'}finish()}
+else if(r==='笑'){if(Math.random()<.5){c.tier='mut';sub='神明笑而不答……籤變異強化了！'}else{const o=drawOne(c.n);S.cur={...o,tier:'norm'};S.swapFx={from:c.n,to:o.n};sub='神明笑而不答……「'+c.n+'」變成了「'+o.n+'」'}finish()}
 else{if(S.god==='媽祖'){c.tier='norm';sub='兩凸朝上，但媽祖庇佑，籤照拿'}else{c.tier='weak';S.grudge++;sub='兩凸朝上，籤效果減弱，怨氣 +1'}finish()}}
 else{
 if(r==='聖'){S.streak++;if(S.streak>=3){c.tier='god';sub='連三聖筊！升級成神籤';finish()}else{c.tier='gold';sub='連兩聖筊！已經是金籤，還要再賭嗎？'}}

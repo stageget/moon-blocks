@@ -28,7 +28,7 @@ unitback:()=>{S.modal=S.mufx&&S.mufx.back||null;render()},
 godfx:(i,k)=>{S.mgod=k;S.modal='godfx';render();godDemo(k)},
 offinfo:i=>{S.moff=+i;S.modal='offer';render()},
 cup:(i,k)=>{const c=META.cards[k];if(!canUp(k))return;META.gold-=ccost(k,c.lv);c.sh-=CNEED[c.lv];c.lv++;save();addLog('「'+k+'」升到 '+c.lv+' 星');render();snd('great')},
-pick:i=>{S.modal=null;S.cur={...S.offer[i],tier:'norm'};S.mergeNote='';S.streak=0;S.lastRes=null;S.phase='throw';
+pick:i=>{S.modal=null;S.swapFx=null;S.cur={...S.offer[i],tier:'norm'};S.mergeNote='';S.streak=0;S.lastRes=null;S.phase='throw';
 if(S.pity){S.pity=false;S.cur.tier='god';S.sub='怨氣化為神助，直接成為神籤！';finish()}else{S.tstate='ready';S.sub='把筊杯擲出去吧'}render();if(S.cur.tier==='god'){snd('great');burst('.table',40,['✨','🌟','🎆'],240)}},
 reroll:()=>{const c=rcost();if(S.gold<c)return;S.gold-=c;offer();render()},
 ward:()=>{if(S.gold<20)return;S.gold-=20;S.ward++;addLog('買了一張免陰筊');render()},
