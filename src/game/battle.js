@@ -11,6 +11,8 @@ import {dmgBody} from '../ui/parts.js';
 import {unitBody} from '../ui/modals.js';
 import {render} from '../ui/render.js';
 
+// 法師範圍攻擊：主要目標吃全額，被波及的妖怪吃 SPLASH（雷公的天雷不受影響）
+const SPLASH=.6;
 // 每波分 WB 批出怪，批次之間停 WGAP 秒（場上清空就縮短成 1.5 秒）
 const WB=3,WGAP=6;
 const TEMPLE=3,RH={戰:2.5,坦:3,射:2,法:2,輔:2},SKN={媽祖:'慈航普渡',關公:'青龍偃月斬',土地公:'土地撒錢',月老:'牽紅線',三太子:'風火輪'};
@@ -46,7 +48,7 @@ const B_es=()=>S.B.es;
 function magic(u,tg,mg){const B=S.B;if(mg.m==='chain'){let cur=tg,d=u.atk;const hit=[tg],pts=[{x:u.x,lat:u.lat},{x:tg.x,lat:tg.lat}];dmgE(tg,d,u.k);
 while(hit.length<mg.n){const nx=B.es.filter(e=>!e.dead&&!hit.includes(e)&&dist(e,cur.x,cur.lat)<=170).sort((a,b)=>dist(a,cur.x,cur.lat)-dist(b,cur.x,cur.lat))[0];if(!nx)break;d*=.85;dmgE(nx,d,u.k);hit.push(nx);pts.push({x:nx.x,lat:nx.lat});cur=nx}
 B.fx.push({k:'z',pts,t:0,life:.28,x:tg.x,lat:tg.lat})}
-else{const row=B.es.filter(e=>!e.dead&&e.x>=u.x&&e.x<=u.x+u.rng&&Math.abs(e.lat-tg.lat)<=.18).sort((a,b)=>a.x-b.x).slice(0,mg.n);if(!row.includes(tg)){row.pop();row.unshift(tg)}row.forEach(e=>dmgE(e,u.atk,u.k));
+else{const row=B.es.filter(e=>!e.dead&&e.x>=u.x&&e.x<=u.x+u.rng&&Math.abs(e.lat-tg.lat)<=.18).sort((a,b)=>a.x-b.x).slice(0,mg.n);if(!row.includes(tg)){row.pop();row.unshift(tg)}row.forEach(e=>dmgE(e,e===tg?u.atk:u.atk*SPLASH,u.k));
 B.fx.push({k:'b',x:u.x,lat:u.lat,x2:Math.min(1060,u.x+u.rng),l2:tg.lat,t:0,life:.25})}}
 const TR=.34;
 function taunter(x,l,not){let b=null;for(const u of S.B.us)if(u.tt&&u!==not&&u.hp>0&&Math.abs(u.x-x)<=140&&Math.abs(u.lat-l)<=TR&&(!b||Math.abs(u.lat-l)<Math.abs(b.lat-l)))b=u;return b}
@@ -74,7 +76,7 @@ if(tg&&ss==='thunder'){const l=(u.a.lv||1)-1,r=SSV.thunder.r[l],strike=(x,lat,rr
 else if(tg&&ss==='talis'){const l=(u.a.lv||1)-1,T=SSV.talis,du=T.dur[l];u.atkT=ATK_T;u.cd=u.R.cd;
  if(Math.random()<T.fail[l]){hurt(u,u.mh*.1,1);u.hitT=.2;addFx({k:'n',x:u.x,lat:u.lat,txt:'咦？',col:'#d0d0d0',big:1});addFx({k:'r',x:u.x,lat:u.lat,rad:60,col:'#555555',life:.5})}
  else{const ks=Object.keys(T.w),tot=ks.reduce((s,k)=>s+T.w[k],0);let x=Math.random()*tot,k=ks[0];for(const q of ks){x-=T.w[q];if(x<=0){k=q;break}}
-  if(k==='fire'){near(tg.x,tg.lat,90,99).forEach(e=>dmgE(e,u.atk,u.k));addFx({k:'r',x:tg.x,lat:tg.lat,rad:90,col:'#ff7a2a',life:.4});addFx({k:'n',x:tg.x,lat:tg.lat,txt:'🔥',col:'#ff7a2a'})}
+  if(k==='fire'){near(tg.x,tg.lat,90,99).forEach(e=>dmgE(e,e===tg?u.atk:u.atk*SPLASH,u.k));addFx({k:'r',x:tg.x,lat:tg.lat,rad:90,col:'#ff7a2a',life:.4});addFx({k:'n',x:tg.x,lat:tg.lat,txt:'🔥',col:'#ff7a2a'})}
   else if(k==='ice'){near(tg.x,tg.lat,110,99).forEach(e=>{e.slw=3*du;dmgE(e,u.atk*.4,u.k)});addFx({k:'r',x:tg.x,lat:tg.lat,rad:110,col:'#bfe8ff',life:.5});addFx({k:'n',x:tg.x,lat:tg.lat,txt:'❄️',col:'#bfe8ff'})}
   else if(k==='stun'){tg.stun=(tg.boss?.5:1.5)*du;dmgE(tg,u.atk*.6,u.k);addFx({k:'n',x:tg.x,lat:tg.lat,txt:'定！',col:'#ffe14f',big:1})}
   else{dmgE(tg,u.atk*3,u.k);addFx({k:'bolt',x:tg.x,lat:tg.lat,rad:40,life:.4,z:Math.random()})}}}
@@ -82,7 +84,7 @@ else if(tg&&ss==='crit'){const cr=Math.random()<SSV.crit.p[(u.a.lv||1)-1];B.pr.p
 else if(tg){const mg=u.mg?{...u.mg,n:u.mg.n||1+Math.floor(Math.random()*5)}:null;if(mg&&mg.m!=='blast')magic(u,tg,mg);else B.pr.push({x:u.x,lat:u.lat,t:tg,tx:tg.x,tl:tg.lat,d:u.atk,k:u.k,ty:mg?'orb':u.R.proj,mg,cur:ss==='curse'?SSV.curse.v[(u.a.lv||1)-1]:0});u.atkT=ATK_T;u.cd=u.R.cd}else u.cd=.15}}
 if(g.hp>0){g.hitT=Math.max(0,g.hitT-dt);g.cd-=dt;if(g.cd<=0){const tg=lead(e=>e.x<=TX+640);if(tg){B.pr.push({x:TX+30,lat:.5,t:tg,tx:tg.x,tl:tg.lat,d:g.atk,k:'god',ty:'gold',aoe:0});g.cd=1.2}else g.cd=.2}B.skT+=dt;if(B.skT>=8){B.skT=0;skill()}}
 for(const pr of B.pr){if(!pr.t.dead){pr.tx=pr.t.x;pr.tl=pr.t.lat}const dx=pr.tx-pr.x,dl=(pr.tl-pr.lat)*240,ds=Math.hypot(dx,dl),st=(pr.ty==='orb'?650:950)*dt;
-if(ds<=st){pr.done=true;if(pr.mg){const r=pr.mg.r||110;near(pr.tx,pr.tl,r,pr.mg.n,pr.t.dead?null:pr.t).forEach(e=>dmgE(e,pr.d,pr.k));addFx({k:'r',x:pr.tx,lat:pr.tl,rad:r,col:'#c79bff',life:.35})}else if(!pr.t.dead){if(pr.cur){pr.t.cur=SSV.curse.t;pr.t.curV=pr.cur}dmgE(pr.t,pr.d,pr.k);if(pr.crit)addFx({k:'n',x:pr.t.x,lat:pr.t.lat,txt:'暴擊！',col:'#ff4a3a',big:1,fly:pr.t.fly})}}else{pr.x+=dx/ds*st;pr.lat+=dl/ds*st/240}}
+if(ds<=st){pr.done=true;if(pr.mg){const r=pr.mg.r||110;near(pr.tx,pr.tl,r,pr.mg.n,pr.t.dead?null:pr.t).forEach(e=>dmgE(e,e===pr.t?pr.d:pr.d*SPLASH,pr.k));addFx({k:'r',x:pr.tx,lat:pr.tl,rad:r,col:'#c79bff',life:.35})}else if(!pr.t.dead){if(pr.cur){pr.t.cur=SSV.curse.t;pr.t.curV=pr.cur}dmgE(pr.t,pr.d,pr.k);if(pr.crit)addFx({k:'n',x:pr.t.x,lat:pr.t.lat,txt:'暴擊！',col:'#ff4a3a',big:1,fly:pr.t.fly})}}else{pr.x+=dx/ds*st;pr.lat+=dl/ds*st/240}}
 B.pr=B.pr.filter(pr=>!pr.done);
 for(const f of B.fx)f.t+=dt;B.fx=B.fx.filter(f=>f.t<f.life);if(B.banner){B.banner.t+=dt;if(B.banner.t>1.4)B.banner=null}
 if(S.bstate==='running'&&!B.q.length&&!B.es.some(e=>!e.dead)){S.bstate='won';B.line='擊退所有妖怪！'}}
