@@ -5,6 +5,7 @@ import {$} from '../core/util.js';
 import {RL, TC, aDesc, rgOf} from '../data/cards.js';
 import {addLog, byId, canMerge, merge, placeNew, sell, sellV} from '../game/run.js';
 import {burst} from './fx.js';
+import {draw} from '../game/draw.js';
 import {render} from './render.js';
 
 let DRAG=null,NOCLICK=false;
@@ -33,5 +34,12 @@ else if(tu&&a){const k=byId(tu.dataset.k);merge(k,a);S.flash=k.id;placeNew();ren
 else if(ts&&a&&ts!==d.el){const b=byId(ts.dataset.k),i=S.army.indexOf(a),j=S.army.indexOf(b);if(b&&i>=0&&j>=0){S.army[i]=b;S.army[j]=a;const pp=a.pos;a.pos=b.pos;b.pos=pp}render();snd('click')}
 else if(tc&&a){a.pos=tc.classList.contains('c-f')?'f':'b';S.army.splice(S.army.indexOf(a),1);S.army.push(a);render();snd('click')}else render()});
 window.addEventListener('pointercancel',()=>{if(DRAG&&DRAG.g){DRAG.g.remove();DRAG.t.remove()}if(DRAG&&DRAG.on)render();DRAG=null});
+
+// 戰鬥中：按住兵將顯示攻擊範圍，點一下看數據
+let HOLD=null;
+const hitAt=e=>{const cv=$('cv'),B=S.B;if(!cv||!B||!B.hit)return null;const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=null,bd=B.hitR||40;for(const h of B.hit){const d=Math.hypot(h.x-x,h.y-y);if(d<bd){bd=d;best=h}}return best};
+$('stage').addEventListener('pointerdown',e=>{if(S.phase!=='battle'||S.bstate==='ready'||e.target.id!=='cv')return;const h=hitAt(e);if(!h)return;HOLD={k:h.k,id:e.pointerId,on:false,t:setTimeout(()=>{if(!HOLD)return;HOLD.on=true;S.B.rngK=HOLD.k;draw()},250)}});
+const endHold=e=>{const h=HOLD;if(!h||(e&&e.pointerId!==h.id))return;HOLD=null;clearTimeout(h.t);if(S.B){S.B.rngK=null;draw()}if(e&&e.type==='pointerup'&&!h.on){S.mu=h.k;S.modal='unit';render()}};
+window.addEventListener('pointerup',endHold);window.addEventListener('pointercancel',endHold);
 
 export {NOCLICK};

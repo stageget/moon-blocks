@@ -5,7 +5,7 @@ import {templeSvg} from '../art/scene.js';
 import {UART, uart} from '../art/units.js';
 import {LITE, S} from '../core/state.js';
 import {$} from '../core/util.js';
-import {LVN, ico} from '../data/cards.js';
+import {LVN, RL, TC, ico} from '../data/cards.js';
 import {BX, FX, IMGC, TR, TX} from './battle.js';
 
 function img(key,svg){let m=IMGC[key];if(!m){m=new Image();m.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" '));IMGC[key]=m}return m.complete&&m.naturalWidth?m:null}
@@ -27,6 +27,9 @@ if(!dead){flash(x,y-U*.5,U*.4,u.hitT);bar(x,y-U*1.1,U*.7,u.hp/u.mh,u.psn>0?'#a6e
 for(const e of B.es){const [x,y]=P(e.x,e.lat);L.push([y,()=>{const sz=U*(e.boss?2.1:e.k==='水'?1.15:e.k==='殭'?1.05:.95),im=img('e_'+e.k,foeArt(e.k)),lift=e.fly?U*.9+Math.sin(B.t*5+e.lat*9)*4:0,bob=e.tg||e.dead?0:e.E.hop?Math.abs(Math.sin((B.t*2.2+e.lat*7)*Math.PI))*U*.3:Math.abs(Math.sin(B.t*9+e.lat*20))*3;c.save();if(e.dead)c.globalAlpha=Math.max(0,e.dieT/.5);
 if(e.fly){c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(x,y,sz*.3,sz*.08,0,0,7);c.fill()}if(im)c.drawImage(im,x-sz/2,y-sz-lift-bob,sz,sz);c.restore();
 if(!e.dead){flash(x,y-sz/2-lift,sz*.35,e.hitT);if(e.hp<e.mh)bar(x,y-sz-lift-8,sz*.7,e.hp/e.mh,'#e8483a')}}])}
+// 記下兵將在畫面上的位置（給點擊判定）；按住的兵將畫出攻擊範圍：妖怪進到這段距離內就會被打（不分哪一路）
+B.hit=B.us.filter(u=>u.hp>0).map(u=>{const p=P(u.x,u.lat);return{k:u.k,x:p[0],y:p[1]-U*.45}});B.hitR=U*.7;
+{const ru=B.rngK!=null&&B.us.find(u=>u.k===B.rngK&&u.hp>0);if(ru){const a=P(ru.x,.5),b=P(Math.min(1060,ru.x+ru.rng+(ru.R.mel?30:0)),.5),col=TC[ru.a.t]||'#ffd36a';c.save();c.globalAlpha=.22;c.fillStyle=col;if(land)c.fillRect(a[0],gy,b[0]-a[0],H-gy);else c.fillRect(0,b[1],W,a[1]-b[1]);c.globalAlpha=.9;c.strokeStyle=col;c.lineWidth=3;c.setLineDash([8,6]);c.beginPath();if(land){c.moveTo(b[0],gy);c.lineTo(b[0],H)}else{c.moveTo(0,b[1]);c.lineTo(W,b[1])}c.stroke();c.restore();txt('攻擊範圍・'+RL(ru.rng),land?(a[0]+b[0])/2:W/2,land?gy+22:b[1]+20,14,'#fff',0)}}
 for(const u of B.us){if(u.hp<=0)continue;const [ux,uy]=P(u.x,u.lat);if(u.tt){const pr=.5+.5*Math.sin(B.t*4),rx=(land?140*SC:TR*(W-44)),ry=(land?TR*(H-gy-44):140*SC);c.strokeStyle='rgba(255,211,106,'+(.18+.15*pr)+')';c.lineWidth=2;c.setLineDash([4,6]);c.beginPath();c.ellipse(ux,uy-U*.2,rx,ry,0,0,7);c.stroke();c.setLineDash([])}
 for(const e of B.es)if(!e.dead&&e.tg===u){const [ex,ey]=P(e.x,e.lat);c.strokeStyle=u.tt?'rgba(255,211,106,.55)':'rgba(255,255,255,.35)';c.lineWidth=u.tt?2.5:1.5;c.beginPath();c.moveTo(ux,uy-U*.45);c.lineTo(ex,ey-U*.45);c.stroke()}}
 L.sort((a,b)=>a[0]-b[0]).forEach(z=>z[1]());

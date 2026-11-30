@@ -8,6 +8,7 @@ import {draw} from './draw.js';
 import {EAT, EHP, MOB, SM_, addLog, byId, income, mkUnits, power} from './run.js';
 import {burst, quake} from '../ui/fx.js';
 import {dmgBody} from '../ui/parts.js';
+import {unitBody} from '../ui/modals.js';
 import {render} from '../ui/render.js';
 
 const TEMPLE=3,RH={戰:2.5,坦:3,射:2,法:2,輔:2},SKN={媽祖:'慈航普渡',關公:'青龍偃月斬',土地公:'土地撒錢',月老:'牽紅線',三太子:'風火輪'};
@@ -61,7 +62,7 @@ B.pr=B.pr.filter(pr=>!pr.done);
 for(const f of B.fx)f.t+=dt;B.fx=B.fx.filter(f=>f.t<f.life);if(B.banner){B.banner.t+=dt;if(B.banner.t>1.4)B.banner=null}
 if(S.bstate==='running'&&!B.q.length&&!B.es.some(e=>!e.dead)){S.bstate='won';B.line='擊退所有妖怪！'}}
 function hud(){const B=S.B,g=B.god,left=B.q.length+B.es.filter(e=>!e.dead).length,set=(id,f)=>{const el=$(id);if(el)f(el)};
-set('bhl',el=>el.style.width=Math.max(0,g.hp/g.mh*100)+'%');set('bhlt',el=>el.textContent=Math.ceil(Math.max(0,g.hp))+' / '+g.mh);set('bhr',el=>el.style.width=(left/B.total*100)+'%');set('bhrt',el=>el.textContent='剩 '+left+' / '+B.total);set('tk',el=>el.textContent=B.line);if(S.modal==='dmg'&&B.t-(B.dmgT||0)>.25){B.dmgT=B.t;set('dmgbox',el=>el.innerHTML=dmgBody())}}
+set('bhl',el=>el.style.width=Math.max(0,g.hp/g.mh*100)+'%');set('bhlt',el=>el.textContent=Math.ceil(Math.max(0,g.hp))+' / '+g.mh);set('bhr',el=>el.style.width=(left/B.total*100)+'%');set('bhrt',el=>el.textContent='剩 '+left+' / '+B.total);set('tk',el=>el.textContent=B.line);if((S.modal==='dmg'||S.modal==='unit')&&B.t-(B.dmgT||0)>.25){B.dmgT=B.t;if(S.modal==='dmg')set('dmgbox',el=>el.innerHTML=dmgBody());else set('unitbox',el=>el.innerHTML=unitBody())}}
 function fight(){const run=S;S.modal=null;S.bstate='running';S.spd=S.spd||1;const us=mkUnits(power(true)),god=us.find(u=>u.k==='god');
 const sol=us.filter(u=>u.k!=='god').map(u=>{const a=byId(u.k),R=ROLE[a.t];return{...u,a,R,x:u.pos==='f'?FX:BX,lat:.5,cd:Math.random()*R.cd,blk:R.blk,tt:!!a.tt,eng:0,atkT:0,hitT:0,heal:a.sp==='heal',rng:rgOf(a),mg:mgOf(a)}});
 ['f','b'].forEach(ps=>{const g=sol.filter(u=>u.pos===ps);g.forEach((u,i)=>u.lat=(i+1)/(g.length+1))});
