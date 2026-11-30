@@ -463,3 +463,5 @@ button.gcard:hover,button.gcard:focus-visible{transform:translateY(-6px);box-sha
 .stbl td.up{color:#1f7a4a}
 .stbl td .stars,.stbl td{letter-spacing:.5px}
 .sinfo2{padding:2px 10px;border-radius:999px;background:#3b1d0acc;color:#ffe08a;font-size:12px;font-weight:700}.sinfo2:active{background:#000}
+.thead{position:relative;display:flex;align-items:center;justify-content:center}.thead .oddb{position:absolute;right:0;top:50%;transform:translateY(-50%)}
+.mbox .odds{margin:6px 0 4px}
