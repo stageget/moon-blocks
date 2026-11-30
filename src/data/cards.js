@@ -19,4 +19,6 @@ const rgOf=p=>p.rg||ROLE[p.t].rng,mgOf=p=>p.mg||(p.t==='法'?{n:3,m:'blast'}:nul
 const aDesc=p=>p.sp==='heal'?'治療隊友':mgOf(p)?'最多 '+(mgOf(p).n||'1–5')+' 隻・'+MGT[mgOf(p).m]:'單體';
 const ROLE={戰:{n:'戰士',pos:'f',mel:1,cd:1,blk:2,rng:90},坦:{n:'坦克',pos:'f',mel:1,cd:1.3,blk:3,rng:80},射:{n:'射手',pos:'b',cd:1.1,rng:430,proj:'arrow',blk:1},法:{n:'法師',pos:'b',cd:1.8,rng:330,proj:'orb',aoe:75,blk:1},輔:{n:'輔助',pos:'b',cd:1.5,rng:260,proj:'arrow',blk:1}};
 
-export {POOL, POOL_N, STARTER, CSM, CNEED, CCOST, TIERS, LV, LVN, SP, DSZ, ico, TN, TC, rgOf, mgOf, RL, aDesc, ROLE};
+// 數值放大 10 倍（攻擊、血量），讓傷害數字比較可觀；妖怪、廟、補血也一起乘 SCALE
+const SCALE=10;POOL.forEach(p=>{p.a*=SCALE;p.h*=SCALE});
+export {SCALE, POOL, POOL_N, STARTER, CSM, CNEED, CCOST, TIERS, LV, LVN, SP, DSZ, ico, TN, TC, rgOf, mgOf, RL, aDesc, ROLE};

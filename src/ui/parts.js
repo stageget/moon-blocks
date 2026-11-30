@@ -7,7 +7,7 @@ import {BGM} from '../audio/music.js';
 import {MUTE} from '../audio/sfx.js';
 import {G, LITE, META, S, TL, gs} from '../core/state.js';
 import {fmt, nf, stars} from '../core/util.js';
-import {CNEED, LVN, POOL, POOL_N, RL, ROLE, SP, TC, TIERS, TN, aDesc, ico, rgOf} from '../data/cards.js';
+import {SCALE, CNEED, LVN, POOL, POOL_N, RL, ROLE, SP, TC, TIERS, TN, aDesc, ico, rgOf} from '../data/cards.js';
 import {EN} from '../data/enemies.js';
 import {SKN} from '../game/battle.js';
 import {PITY, canUp, godUp, owned} from '../game/meta.js';
@@ -34,10 +34,10 @@ const art=(p,c)=>'<div class="art'+(c?' '+c:'')+'" style="--tc:'+TC[p.t]+'"><spa
 // 兵將數值表格：ps 可以放一或多組數值（例如目前、升星後），heads 是欄位標題，pre 是放在最上面的額外列 [[標題, 值或 p=>值]]
 function effT(ps,heads,pre){const r1=x=>Math.round(x*10)/10,p0=ps[0],rows=(pre||[]).slice();
 if(p0.a)rows.push(['攻擊',p=>r1(p.a)]);if(p0.h)rows.push(['生命',p=>r1(p.h)]);if(p0.g)rows.push(['收入',p=>'+'+Math.round(p.g)+' / 波']);
-if(p0.sp)rows.push(['能力',p=>p.sp==='rand'?'攻擊隨機 0–18':SP[p.sp]]);if(p0.t&&ROLE[p0.t])rows.push(['攻擊範圍',p=>aDesc(p)+' / '+RL(rgOf(p))]);if(p0.tt)rows.push(['嘲諷','附近的妖怪會改打它']);
+if(p0.sp)rows.push(['能力',p=>p.sp==='rand'?'攻擊隨機 0–'+18*SCALE:SP[p.sp]]);if(p0.t&&ROLE[p0.t])rows.push(['攻擊範圍',p=>aDesc(p)+' / '+RL(rgOf(p))]);if(p0.tt)rows.push(['嘲諷','附近的妖怪會改打它']);
 const cell=(f,p)=>typeof f==='function'?f(p):f;
 return '<table class="stbl">'+(heads?'<thead><tr><th></th>'+heads.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead>':'')+'<tbody>'+rows.map(([l,f])=>'<tr><th>'+l+'</th>'+ps.map((p,i)=>'<td'+(i&&cell(f,p)!==cell(f,ps[0])?' class="up"':'')+'>'+cell(f,p)+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
-function effH(p,m){m=m||1;const s=[];if(p.a)s.push('攻擊 '+fmt(p.a*m));if(p.h)s.push('生命 '+fmt(p.h*m));if(p.g)s.push('收入 +'+Math.round(p.g*m)+' / 波');if(p.sp)s.push('能力：'+(p.sp==='rand'?'攻擊隨機 0–'+Math.round(18*m):SP[p.sp]));if(p.t&&ROLE[p.t]){s.push('攻擊範圍：'+aDesc(p)+' / '+RL(rgOf(p)));if(p.tt)s.push('嘲諷：附近的妖怪會改打它')}return '<span class="svs">'+s.map(x=>'<span class="sv">'+x+'</span>').join('')+'</span>'}
+function effH(p,m){m=m||1;const s=[];if(p.a)s.push('攻擊 '+fmt(p.a*m));if(p.h)s.push('生命 '+fmt(p.h*m));if(p.g)s.push('收入 +'+Math.round(p.g*m)+' / 波');if(p.sp)s.push('能力：'+(p.sp==='rand'?'攻擊隨機 0–'+Math.round(18*SCALE*m):SP[p.sp]));if(p.t&&ROLE[p.t]){s.push('攻擊範圍：'+aDesc(p)+' / '+RL(rgOf(p)));if(p.tt)s.push('嘲諷：附近的妖怪會改打它')}return '<span class="svs">'+s.map(x=>'<span class="sv">'+x+'</span>').join('')+'</span>'}
 const OPEN={},det=(id,sum,body)=>'<details class="prep" data-d="'+id+'"'+(OPEN[id]?' open':'')+'><summary>'+sum+'</summary>'+body+'</details>';
 function troops(){const us=units();let ai=0;
 const tok=u=>{const a=byId(u.k),m=hasMate(a);return '<button class="u t-'+a.tier+(S.flash===u.k?' lvup':'')+(m?' canm':'')+'" style="--d:'+((ai++%8)*45)+'ms" data-act="pos" data-k="'+u.k+'" title="點一下換排・拖到同名兵將上合成"><span class="bob">'+uart(a.n,a.t)+(UART[a.n]?'':'<span class="emo">'+ico(a.n)+'</span>')+'</span><b>'+a.n+'</b><span class="rtag" style="--tc:'+TC[a.t]+'">'+ROLE[a.t].n+'・'+RL(rgOf(a))+'</span>'+((a.lv||1)>1?'<i class="lvb" title="'+LVN[a.lv]+'">'+['','','Ⅱ','Ⅲ'][a.lv]+'</i>':'')+'<span class="st">⚔'+Math.round(u.atk)+' ❤'+u.mh+'</span>'+(m?'<i class="mbadge">合</i>':'')+'</button>'};

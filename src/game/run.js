@@ -2,7 +2,7 @@
 import {snd} from '../audio/sfx.js';
 import {G, MAXTL, META, S, TL, XPN, gs, save, setS} from '../core/state.js';
 import {stars} from '../core/util.js';
-import {CSM, LV, LVN, POOL_N, ROLE, TIERS} from '../data/cards.js';
+import {SCALE, CSM, LV, LVN, POOL_N, ROLE, TIERS} from '../data/cards.js';
 import {EN, bossOf, themeOf} from '../data/enemies.js';
 import {SM} from '../data/gods.js';
 import {LVS, LV_, lvOpen, lvXp, nextLv, perkTxt} from '../data/levels.js';
@@ -11,13 +11,14 @@ import {cst, owned} from './meta.js';
 import {burst} from '../ui/fx.js';
 import {render} from '../ui/render.js';
 
-const mult=u=>TIERS[u.tier].m*LV[u.lv||1];
+// 品質倍率：合成過的兵將用 tm（兩支品質倍率的平均），沒合成過的用品質本身的倍率
+const tmOf=u=>u.tm||TIERS[u.tier].m,mult=u=>tmOf(u)*LV[u.lv||1];
 const LTH=k=>themeOf(k);
 // 每波小怪數量（第 1 波 12 隻，第 10 波 48 隻）；數量多，所以單隻小怪的血量、攻擊用 MOB 打折
 const MOB={hp:.45,atk:.6,coin:.5,leak:.5};
 function waveList(w){const n=8+4*w,L=[],W=LTH(S.lvl).w,ks=Object.keys(W),tot=ks.reduce((s,k)=>s+W[k],0);for(let i=0;i<n;i++){let x=Math.random()*tot,k=ks[0];for(const q of ks){x-=W[q];if(x<=0){k=q;break}}L.push(k)}if(w===5)L.splice(Math.floor(n*.6),0,bossOf(S.lvl));if(w===10)L.push(bossOf(S.lvl));return L}
 function enemy(w){const boss=w===5||w===10;return{boss,name:w===5||w===10?EN[bossOf(S.lvl)].n:'妖群',list:waveList(w)}}
-const EHP=w=>(7+w*w*.9+w*3)*SM_(),EAT=w=>(1.5+w*.8)*SM_();
+const EHP=w=>(7+w*w*.9+w*3)*SM_()*SCALE,EAT=w=>(1.5+w*.8)*SM_()*SCALE;
 const SM_=()=>(LV_[S.lvl]||LVS[0]).m;
 function drawOne(){const D=(S.deck&&S.deck.length?S.deck:owned()).map(n=>POOL_N[n]).filter(Boolean),W={上上:.7,中:1,下下:.8};let x=Math.random()*D.reduce((s,q)=>s+W[q.r],0),p=D[D.length-1];for(const q of D){x-=W[q.r];if(x<=0){p=q;break}}
 const st=cst(p.n),m=CSM[st];return{...p,a:p.a*m,h:p.h*m,g:p.g?p.g*m:p.g,star:st}}
@@ -25,9 +26,9 @@ function offer(){S.offer=[drawOne(),drawOne(),drawOne()];snd('draw')}
 function perWave(){return S.god==='土地公'?(gs()>=3?4:3):2}
 const rcost=()=>S.god==='土地公'&&gs()>=2?5:10;
 function addLog(t){S.log.unshift(t);if(S.log.length>50)S.log.pop()}
-function power(roll){const g=G(),gm=SM[gs()];let atk=g?g.a*gm:4,hp=g?g.h*gm:15,am=1,hm=1;const gk=1.2+.1*(gs()-1);const parts=[{k:'god',v:atk,hv:hp}];const cnt={};S.army.forEach(u=>cnt[u.t]=(cnt[u.t]||0)+1);
+function power(roll){const g=G(),gm=SM[gs()];let atk=g?g.a*gm:4*SCALE,hp=g?g.h*gm:15*SCALE,am=1,hm=1;const gk=1.2+.1*(gs()-1);const parts=[{k:'god',v:atk,hv:hp}];const cnt={};S.army.forEach(u=>cnt[u.t]=(cnt[u.t]||0)+1);
 S.army.forEach((u,i)=>{const m=mult(u);let k=1;if(S.god==='關公'&&u.t==='戰')k*=gk+.1;if(S.god==='月老'&&cnt[u.t]>=2)k*=gk;if(S.god==='三太子'&&(u.t==='射'||u.t==='法'))k*=gk;
-const a=u.sp==='rand'?(roll?Math.random()*18:9):u.a;atk+=a*m*k;parts.push({k:u.id,v:a*m*k,hv:u.h*m*k});hp+=u.h*m*k;if(u.sp==='atk10')am+=.1;if(u.sp==='hp15')hm+=.15});
+const a=u.sp==='rand'?(roll?Math.random()*18*SCALE:9*SCALE):u.a;atk+=a*m*k;parts.push({k:u.id,v:a*m*k,hv:u.h*m*k});hp+=u.h*m*k;if(u.sp==='atk10')am+=.1;if(u.sp==='hp15')hm+=.15});
 return{atk:Math.max(1,Math.round(atk*am)),hp:Math.max(1,Math.round(hp*hm)),parts,am,hm}}
 function income(){return S.army.reduce((s,u)=>s+(u.g?Math.round(u.g*mult(u)):0),0)}
 function odds(){let s=.5,l=.25,y=.25;if(S.bless){s=.7;l=.15;y=.15}if(S.god==='媽祖'&&gs()>=3){s+=.05;y-=.05}const sh=Math.min(y,.08*S.army.filter(u=>u.sp==='laugh').length);return{s,l:l+sh,y:y-sh}}
@@ -35,7 +36,7 @@ function toss(){const o=odds(),x=Math.random();return x<o.s?'聖':x<o.s+o.l?'笑
 function newRun(k){k=LV_[k]&&lvOpen(k)?k:nextLv();setS({stage:LV_[k].c,lvl:k,phase:'god',god:null,wave:1,gold:20+(TL()>=2?10:0),grudge:0,ward:TL()>=4?1:0,bless:false,pity:false,army:[],picks:0,offer:[],cur:null,streak:0,log:[],foe:null,rd:{},rdT:0,gpos:'b',uid:0,gone:{}});render()}
 const cap=()=>8+(S.wave>=4?1:0)+(S.wave>=7?1:0);
 const sellV=u=>(u.r==='上上'?8:4)*(u.copies||1);
-function merge(keep,o){if((keep.lv||1)!==(o.lv||1)||(keep.lv||1)>=3)return;keep.copies=(keep.copies||1)+(o.copies||1);keep.lv=(keep.lv||1)+1;if(TIERS[o.tier].m>TIERS[keep.tier].m)keep.tier=o.tier;
+function merge(keep,o){if((keep.lv||1)!==(o.lv||1)||(keep.lv||1)>=3)return;keep.copies=(keep.copies||1)+(o.copies||1);keep.lv=(keep.lv||1)+1;keep.tm=(tmOf(keep)+tmOf(o))/2;keep.tier=Object.keys(TIERS).reduce((b,k)=>Math.abs(TIERS[k].m-keep.tm)<Math.abs(TIERS[b].m-keep.tm)?k:b,'norm');
 const i=S.army.indexOf(o);if(i>=0)S.army.splice(i,1);addLog('「'+keep.n+'」合成 → '+LVN[keep.lv]+'・'+TIERS[keep.tier].l)}
 // 兵將已滿時的新籤：陣容有空位就自動上場
 function placeNew(){const o=S.overflow;if(!o||S.army.length>=cap())return false;S.army.push(o);addLog('「'+o.n+'」上場');S.mergeNote='「'+o.n+'」上場了！';S.overflow=null;S.tstate='done';return true}
@@ -67,4 +68,4 @@ META.hist.unshift({g:S.god,s:gs(),w:S.cleared,d:Math.round(S.rdT),win:victory,t:
 function startPick(){S.picks=0;S.foe=enemy(S.wave);S.fb=null;S.B=null;offer();S.phase='pick'}
 function goHome(){setS({phase:'home',army:[],log:[],god:null,foe:null,wave:1,gold:0,grudge:0,ward:0,packRes:null,confirmReset:false});render()}
 
-export {placeNew, MOB, mult, LTH, EHP, EAT, SM_, offer, perWave, rcost, addLog, power, income, odds, newRun, cap, sellV, merge, sell, finish, lvt, byId, lab, canMerge, hasMate, mkUnits, units, doThrow, endRun, startPick, goHome};
+export {tmOf, placeNew, MOB, mult, LTH, EHP, EAT, SM_, offer, perWave, rcost, addLog, power, income, odds, newRun, cap, sellV, merge, sell, finish, lvt, byId, lab, canMerge, hasMate, mkUnits, units, doThrow, endRun, startPick, goHome};
