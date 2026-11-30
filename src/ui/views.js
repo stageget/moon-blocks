@@ -2,7 +2,7 @@
 import {foeArt} from '../art/foes.js';
 import {godSvg} from '../art/gods.js';
 import {TONG, jiao, templeSvg} from '../art/scene.js';
-import {uicon} from '../art/units.js';
+import {uart, uicon} from '../art/units.js';
 import {META, S, TL, cloud, gst} from '../core/state.js';
 import {fmt, nf, stars} from '../core/util.js';
 import {DSZ, LVN, POOL_N, TC, TIERS, TN, ico} from '../data/cards.js';
@@ -10,7 +10,7 @@ import {EN, bossOf, foesOf} from '../data/enemies.js';
 import {GCOST, GODS, NEED, SM} from '../data/gods.js';
 import {CH, LVS, LV_, lvClr, lvName, lvOpen, lvRec, lvXp, nextLv, perkTxt} from '../data/levels.js';
 import {PITY, canUp, gAv, glk, godUp, owned} from '../game/meta.js';
-import {LTH, cap, hasMate, lvt, mult, perWave, rcost, sellV, units} from '../game/run.js';
+import {LTH, canMerge, cap, hasMate, lvt, mult, perWave, rcost, sellV, units} from '../game/run.js';
 import {CTAB, STOP, art, blessBtn, det, dmgList, eff, effH, ladder, tile, troops} from './parts.js';
 
 const V={
@@ -32,7 +32,7 @@ pick:()=>'<h2>第 '+S.wave+' 波・抽籤 '+(S.picks+1)+' / '+perWave()+'</h2><p
 throw:()=>{const c=S.cur,r=S.lastRes;const f=r==='聖'?['flat','round']:r==='笑'?['flat','flat']:r==='陰'?['round','round']:['round','flat'];let b;
 if(S.tstate==='ready')b='<button class="b" data-act="throw">擲筊</button>'+blessBtn();
 else if(S.tstate==='streak')b='<button class="b alt" data-act="keep">收手，拿'+TIERS[c.tier].l+'</button><button class="b" data-act="throw">再擲，拚'+(S.streak>=2?'神籤':'金籤')+'</button>'+blessBtn();
-else if(S.tstate==='full'){const o=S.overflow,ex=S.army.filter(u=>u.n===o.n&&(u.lv||1)===1);b='<div class="full"><p><b>兵將已滿（'+S.army.length+' / '+cap()+'）</b>，新的「'+o.n+'・'+TIERS[o.tier].l+'」要怎麼處理？</p><div class="btns">'+ex.map(u=>'<button class="b" data-act="mergeNew" data-k="'+u.id+'">合成到「'+u.n+'・'+lvt(u)+TIERS[u.tier].l+'」→ 二階</button>').join('')+'<button class="b alt" data-act="discard">放棄新籤（+'+sellV(o)+' 香油錢）</button></div><p class="hint">或移除場上一位兵將（退還香油錢），讓新籤上場：</p><div class="btns">'+S.army.map(u=>'<button class="b alt sm" data-act="swap" data-k="'+u.id+'">移除 '+u.n+((u.lv||1)>1?' '+LVN[u.lv]:'')+'（+'+sellV(u)+'）</button>').join('')+'</div></div>'}
+else if(S.tstate==='full'){const o=S.overflow,m=S.army.some(u=>canMerge(o,u));return '<h2>兵將已滿（'+S.army.length+' / '+cap()+'）</h2><p class="hint">'+(m?'把新籤拖到同名兵將上合成，或':'')+'把任何一位兵將拖到 🗑️ 移除，新籤就會上場</p><div class="newbox"><span class="nbt">新籤</span><button class="u newc t-'+o.tier+'" data-k="'+o.id+'"><span class="bob">'+uart(o.n,o.t)+'</span><b>'+o.n+'</b><span class="rtag" style="--tc:'+TC[o.t]+'">'+TN[o.t]+'・'+TIERS[o.tier].l+'</span></button></div><div class="bfield fullf">'+troops()+'</div><div class="btns"><button class="b alt" data-act="discard">放棄新籤（+'+sellV(o)+' 香油錢）</button></div>'}
 else b='<button class="b" data-act="next">繼續</button>';
 return '<div class="thead"><h2>擲筊：'+c.n+'</h2>'+(S.tstate==='done'?'':'<button class="b alt sm oddb" data-act="modal" data-k="odds">機率</button>')+'</div><div class="picked">'+art(c,'sm')+'<span class="tier t-'+(S.tstate==='ready'?'norm':c.tier)+'">'+(S.tstate==='ready'?'待擲':TIERS[c.tier].l+' ×'+TIERS[c.tier].m)+'</span><span class="hint">'+(S.tstate==='ready'?'原始：'+eff(c):'目前：'+eff(c,mult(c)))+'</span></div><div class="table'+(S.anim?' toss':'')+(S.tstate==='ready'||S.tstate==='streak'?' can" data-act="throw" title="點供桌擲筊':'')+'"><div class="jiao">'+jiao(f[0],'j1')+jiao(f[1],'j2')+'</div><div class="res">'+(r?r+'筊':'')+'</div><div class="res-sub">'+(S.sub||'')+'</div>'+(S.tstate==='ready'||S.tstate==='streak'?'<div class="tap">👆 點供桌擲筊</div>':'')+(S.streak?'<div class="streak">'+[1,2,3].map(k=>'<i class="'+(k<=S.streak?'on':'')+'"></i>').join('')+'</div>':'')+'</div>'+(S.mergeNote?'<p class="mgnote">'+S.mergeNote+'</p>':'')+(S.tstate==='done'||!S.ward?'':'<p class="note">🛡️ 免陰筊 ×'+S.ward+'</p>')+'<div class="btns">'+b+'</div>'+det('ladder','📜 升級規則：怎麼擲出更好的籤？',ladder(S.cur))},
 battle:()=>{const f=S.foe,B=S.B,god=units().find(u=>u.k==='god'),gh=B?B.god.hp:god.hp,gm=B?B.god.mh:god.mh,tot=B?B.total:f.list.length,left=B?B.q.length+B.es.filter(e=>!e.dead).length:tot;

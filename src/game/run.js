@@ -36,7 +36,9 @@ function newRun(k){k=LV_[k]&&lvOpen(k)?k:nextLv();setS({stage:LV_[k].c,lvl:k,pha
 const cap=()=>8+(S.wave>=4?1:0)+(S.wave>=7?1:0);
 const sellV=u=>(u.r==='上上'?8:4)*(u.copies||1);
 function merge(keep,o){if((keep.lv||1)!==(o.lv||1)||(keep.lv||1)>=3)return;keep.copies=(keep.copies||1)+(o.copies||1);keep.lv=(keep.lv||1)+1;if(TIERS[o.tier].m>TIERS[keep.tier].m)keep.tier=o.tier;
-const i=S.army.indexOf(o);if(i>=0){S.army.splice(i,1);['rd','bd'].forEach(m=>{if(S[m][o.id]){S[m][keep.id]=(S[m][keep.id]||0)+S[m][o.id];delete S[m][o.id]}})}addLog('「'+keep.n+'」合成 → '+LVN[keep.lv]+'・'+TIERS[keep.tier].l)}
+const i=S.army.indexOf(o);if(i>=0)S.army.splice(i,1);addLog('「'+keep.n+'」合成 → '+LVN[keep.lv]+'・'+TIERS[keep.tier].l)}
+// 兵將已滿時的新籤：陣容有空位就自動上場
+function placeNew(){const o=S.overflow;if(!o||S.army.length>=cap())return false;S.army.push(o);addLog('「'+o.n+'」上場');S.mergeNote='「'+o.n+'」上場了！';S.overflow=null;S.tstate='done';return true}
 function sell(u){const i=S.army.indexOf(u);if(i<0)return 0;S.gone[u.id]=u.n+'（已移除）';S.army.splice(i,1);const v=sellV(u);S.gold+=v;addLog('移除「'+u.n+'」，香油錢 +'+v);return v}
 function finish(){const c=S.cur;S.tstate='done';S.mergeNote='';c.id=++S.uid;c.lv=1;c.copies=1;c.pos=ROLE[c.t].pos;
 if(S.army.length<cap()){S.army.push(c);addLog('「'+c.n+'」→ '+TIERS[c.tier].l)}else{S.tstate='full';S.overflow=c}if(c.sp==='grudge')S.grudge++;
@@ -65,4 +67,4 @@ META.hist.unshift({g:S.god,s:gs(),w:S.cleared,d:Math.round(S.rdT),win:victory,t:
 function startPick(){S.picks=0;S.foe=enemy(S.wave);S.fb=null;S.B=null;offer();S.phase='pick'}
 function goHome(){setS({phase:'home',army:[],log:[],god:null,foe:null,wave:1,gold:0,grudge:0,ward:0,packRes:null,confirmReset:false});render()}
 
-export {MOB, mult, LTH, EHP, EAT, SM_, offer, perWave, rcost, addLog, power, income, odds, newRun, cap, sellV, merge, sell, finish, lvt, byId, lab, canMerge, hasMate, mkUnits, units, doThrow, endRun, startPick, goHome};
+export {placeNew, MOB, mult, LTH, EHP, EAT, SM_, offer, perWave, rcost, addLog, power, income, odds, newRun, cap, sellV, merge, sell, finish, lvt, byId, lab, canMerge, hasMate, mkUnits, units, doThrow, endRun, startPick, goHome};

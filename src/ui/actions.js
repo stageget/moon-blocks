@@ -43,7 +43,7 @@ discard:()=>{const o=S.overflow;if(!o)return;const v=sellV(o);S.gold+=v;addLog('
 swap:(i,k)=>{const u=byId(k),o=S.overflow;if(!u||!o)return;sell(u);S.army.push(o);addLog('「'+o.n+'」上場');S.overflow=null;S.tstate='done';render()},
 mergeArmy:(i,k)=>{if(S.bstate!=='ready')return;const [a,b]=String(k).split(',').map(byId);if(a&&b&&(a.lv||1)===(b.lv||1)){merge(a,b);S.flash=a.id;render()}},
 sellArmy:(i,k)=>{if(S.bstate!=='ready')return;const u=byId(k);if(u){sell(u);render()}},
-pos:(i,k)=>{if(S.phase!=='battle'||S.bstate!=='ready'||k==='god')return;{const u=byId(k);if(u)u.pos=u.pos==='f'?'b':'f'}render()},
+pos:(i,k)=>{if(!((S.phase==='battle'&&S.bstate==='ready')||(S.phase==='throw'&&S.tstate==='full'))||k==='god')return;{const u=byId(k);if(u)u.pos=u.pos==='f'?'b':'f'}render()},
 home:()=>goHome(),
 shrine:()=>{S.phase='shrine';S.modal=null;S.packRes=null;S.drawRes=null;S.confirmReset=false;render()},
 records:()=>{S.phase='records';S.confirmReset=false;S.confirmWipe=false;render()},
