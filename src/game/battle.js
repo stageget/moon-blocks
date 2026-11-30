@@ -44,7 +44,7 @@ if(e.k==='魔'&&e.sk>=6){e.sk=0;const al=B.us.filter(u=>u.hp>0).sort(()=>Math.ra
 if(e.k==='年'&&e.sk>=6){e.sk=0;B.us.filter(u=>u.hp>0&&u.x===FX).forEach(u=>u.dz=1.5);addFx({k:'r',x:FX+60,lat:.5,rad:240,col:'#ffd36a',life:.6});quake();B.line='年獸怒吼！前排嚇呆了'}
 if(e.k==='王'&&e.sk>=6){e.sk=0;for(let i=0;i<3;i++)spawnE('妖',e.x+30+i*20);B.total+=3;B.line='千年妖王召喚小妖！'}}
 if(e.tg&&e.tg!==g&&e.tg.hp>0&&!e.tg.tt){const T=taunter(e.tg.x,e.tg.lat,e.tg);if(T){e.tg.eng--;e.tg=T;T.eng++;e.txp=T.x+30;e.tlat=T.lat+(Math.random()-.5)*.1}}
-if(e.tg&&(e.tg===g||e.tg.hp>0)){if(e.tlat!=null)e.lat+=(e.tlat-e.lat)*Math.min(1,dt*4);if(e.txp!=null)e.x+=(e.txp-e.x)*Math.min(1,dt*6);e.cd-=dt;if(e.cd<=0){e.cd=e.boss?1.3:1;hurt(e.tg,e.atk);if(e.E.psn&&e.tg!==g){e.tg.psn=3;e.tg.pd=e.atk*.5}if(S.bstate!=='running')return}continue}
+if(e.tg&&(e.tg===g||e.tg.hp>0)){if(e.tlat!=null)e.lat+=(e.tlat-e.lat)*Math.min(1,dt*4);if(e.txp!=null)e.x+=(e.txp-e.x)*Math.min(1,dt*6);e.cd-=dt;if(e.cd<=0){e.cd=e.boss?1.3:1;const T=e.tg;hurt(T,e.atk);if(e.E.psn&&T!==g&&T.hp>0){T.psn=3;T.pd=e.atk*.5}if(S.bstate!=='running')return}continue}
 e.tg=null;const nx=e.x-(e.E.hop?(Math.floor(B.t*2.2+e.lat*7)%2?e.spd*1.9:0):e.spd)*dt;
 if(!e.fly)for(const L of [FX,BX]){const bx=L+30;if(e.x>=bx&&nx<bx){let c=taunter(L,e.lat,null);if(!c)for(const u of B.us)if(u.hp>0&&u.x===L&&u.eng<u.blk&&(!c||Math.abs(u.lat-e.lat)<Math.abs(c.lat-e.lat)))c=u;if(c){e.tg=c;c.eng++;e.x=bx;e.txp=c.x+30;e.tlat=c.lat+(Math.random()-.5)*.1;break}}}
 if(!e.tg){e.x=nx;if(e.x<=TX+70){e.dead=true;e.dieT=.3;hurt(g,(3+S.wave*.8)*SM_()*(e.boss?4:1));if(g.hp>0)B.line=e.E.n+'衝進廟裡了！';if(S.bstate!=='running')return}}}

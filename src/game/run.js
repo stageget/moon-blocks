@@ -3,7 +3,7 @@ import {snd} from '../audio/sfx.js';
 import {G, MAXTL, META, S, TL, XPN, gs, save, setS} from '../core/state.js';
 import {stars} from '../core/util.js';
 import {CSM, LV, LVN, POOL_N, ROLE, TIERS} from '../data/cards.js';
-import {EN, THEMES, bossOf, midOf} from '../data/enemies.js';
+import {EN, THEMES, bossOf} from '../data/enemies.js';
 import {SM} from '../data/gods.js';
 import {LVS, LV_, lvOpen, lvXp, nextLv, perkTxt} from '../data/levels.js';
 import {RH, TEMPLE} from './battle.js';
@@ -13,8 +13,8 @@ import {render} from '../ui/render.js';
 
 const mult=u=>TIERS[u.tier].m*LV[u.lv||1];
 const LTH=k=>{const L=LV_[k]||LVS[0],th=THEMES[(L.i-1+L.c*3)%THEMES.length];return L.i===10?{...th,tip:th.tip+'｜關底 BOSS 年獸：怕鞭炮，鞭炮傷害 ×3'}:th};
-function waveList(w){const n=4+2*w,L=[],W=LTH(S.lvl).w,ks=Object.keys(W),tot=ks.reduce((s,k)=>s+W[k],0);for(let i=0;i<n;i++){let x=Math.random()*tot,k=ks[0];for(const q of ks){x-=W[q];if(x<=0){k=q;break}}L.push(k)}if(w===5)L.splice(Math.floor(n*.6),0,midOf(S.lvl));if(w===10)L.push(bossOf(S.lvl));return L}
-function enemy(w){const boss=w===5||w===10;return{boss,name:w===10?EN[bossOf(S.lvl)].n:w===5?EN[midOf(S.lvl)].n:'妖群',list:waveList(w)}}
+function waveList(w){const n=4+2*w,L=[],W=LTH(S.lvl).w,ks=Object.keys(W),tot=ks.reduce((s,k)=>s+W[k],0);for(let i=0;i<n;i++){let x=Math.random()*tot,k=ks[0];for(const q of ks){x-=W[q];if(x<=0){k=q;break}}L.push(k)}if(w===5)L.splice(Math.floor(n*.6),0,bossOf(S.lvl));if(w===10)L.push(bossOf(S.lvl));return L}
+function enemy(w){const boss=w===5||w===10;return{boss,name:w===5||w===10?EN[bossOf(S.lvl)].n:'妖群',list:waveList(w)}}
 const EHP=w=>(7+w*w*.9+w*3)*SM_(),EAT=w=>(1.5+w*.8)*SM_();
 const SM_=()=>(LV_[S.lvl]||LVS[0]).m;
 function drawOne(){const D=(S.deck&&S.deck.length?S.deck:owned()).map(n=>POOL_N[n]).filter(Boolean),W={上上:.7,中:1,下下:.8};let x=Math.random()*D.reduce((s,q)=>s+W[q.r],0),p=D[D.length-1];for(const q of D){x-=W[q.r];if(x<=0){p=q;break}}
