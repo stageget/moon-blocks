@@ -453,3 +453,11 @@ button.gcard:hover,button.gcard:focus-visible{transform:translateY(-6px);box-sha
 .lvd{flex:none;background:none;border:1px solid #c99a4b88;border-radius:999px;padding:6px 12px;color:#ffd36a;font:700 13px "Noto Serif TC",serif;cursor:pointer}.lvd:active{background:#ffffff14}
 .lvinfo .tips{margin:6px 0}.lvinfo .tips ul{margin:4px 0 0;padding-left:20px;display:grid;gap:3px;font-size:13px;line-height:1.45}
 .cinfo{position:absolute;right:4px;bottom:4px;padding:1px 6px;border-radius:999px;background:#3b1d0acc;color:#ffe08a;font-size:10.5px;font-weight:700;line-height:1.5}.cinfo:active{background:#000}
+/* 兵將數值表格 */
+.stbl{width:100%;border-collapse:separate;border-spacing:0;margin:10px 0 4px;border:1.5px solid #c99a4b;border-radius:12px;overflow:hidden;background:#fffaf0;font-size:14px}
+.stbl th,.stbl td{padding:9px 14px;text-align:left;border-top:1px solid #ecd9b0}
+.stbl tbody tr:first-child th,.stbl tbody tr:first-child td{border-top:0}
+.stbl tbody th{width:34%;background:#f5e4c0;color:#7a4a1a;font-weight:700;white-space:nowrap}
+.stbl td{color:#3b1d0a;font-weight:800;font-variant-numeric:tabular-nums}
+.stbl thead th{background:#8a1c14;color:#ffe08a;font:900 13px "Noto Serif TC",serif;border-top:0}
+.stbl td.up{color:#1f7a4a}
