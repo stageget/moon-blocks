@@ -461,3 +461,4 @@ button.gcard:hover,button.gcard:focus-visible{transform:translateY(-6px);box-sha
 .stbl td{color:#3b1d0a;font-weight:800;font-variant-numeric:tabular-nums}
 .stbl thead th{background:#8a1c14;color:#ffe08a;font:900 13px "Noto Serif TC",serif;border-top:0}
 .stbl td.up{color:#1f7a4a}
+.stbl td .stars,.stbl td{letter-spacing:.5px}

@@ -1,7 +1,7 @@
 // 彈出視窗
 import {MAXTL, META, S, TL, XPN} from '../core/state.js';
 import {stars} from '../core/util.js';
-import {CCOST, CNEED, CSM, POOL_N, ROLE, TC, TN, ico} from '../data/cards.js';
+import {CCOST, CNEED, CSM, POOL_N, ROLE, TC, TN} from '../data/cards.js';
 import {LTH, rcost} from '../game/run.js';
 import {EN, bossOf, foesOf, tipsOf} from '../data/enemies.js';
 import {CH, LV_, lvName, lvOpen, lvRec, lvXp, perkTxt} from '../data/levels.js';
@@ -11,8 +11,8 @@ import {dmgBody, effT, prep, sndBtns} from './parts.js';
 
 const M={
 lvl:()=>{const L=LV_[S.mlv],r=lvRec(L.k),op=lvOpen(L.k),th=LTH(L.k);return '<h3>'+CH[L.c].ic+' '+lvName(L.k)+'</h3><div class="lvinfo"><p>👹 <b>'+th.t+'</b>：'+foesOf(L.k).map(k=>EN[k].n).join('、')+'</p><p>👑 BOSS '+EN[bossOf(L.k)].n+'（第 5 波弱化版、第 10 波完整版）</p><div class="tips"><b>💡 打法</b><ul>'+tipsOf(L.k).map(x=>'<li>'+x+'</li>').join('')+'</ul></div><p>⭐ 推薦帶 '+th.rec.map(x=>'<span class="rtag" style="--tc:'+TC[x]+'">'+TN[x]+'</span>').join(' ')+'</p><p>🎁 通關獎勵：廟埕經驗 +'+lvXp(L)+'・香火約 '+Math.round(150*L.m)+'</p>'+(r?'<p>🏆 最佳紀錄：'+(r.w?'已通關':'守住 '+r.b+' / 10 波')+'</p>':'')+'</div>'+(op?'<div class="mcol"><button class="b gold big-b" data-act="start" data-k="'+L.k+'">出征 ▶</button></div>':'<p class="note" style="text-align:center">🔒 先打通前一關才能挑戰</p>')},
-card:()=>{const n=S.mcard,p=POOL_N[n],c=META.cards[n];if(!c)return '<h3>'+ico(n)+' '+n+'</h3><p class="note" style="text-align:center">'+p.r+'籤・'+TN[p.t]+(TL()<(p.req||0)?'・廟埕 Lv'+p.req+' 才求得到':'・還沒收集，去求籤吧')+'</p>'+effT([p]);
-const need=CNEED[c.lv],at=s=>({...p,a:p.a*CSM[s],h:p.h*CSM[s],g:p.g?p.g*CSM[s]:p.g});return '<h3>'+ico(n)+' '+n+' <span class="stars">'+stars(c.lv)+'</span></h3><p class="note" style="text-align:center">'+p.r+'籤・'+TN[p.t]+(ROLE[p.t].n!==TN[p.t]?'・'+ROLE[p.t].n:'')+(ROLE[p.t].pos==='f'?'（預設前排）':'（預設後排）')+'</p>'+(S.phase==='deck'||!need?effT([at(c.lv)]):effT([at(c.lv),at(c.lv+1)],['目前 '+stars(c.lv),'升星後 '+stars(c.lv+1)]))+(S.phase==='deck'?'':need?'<div class="mcol" style="margin-top:14px"><button class="b gold" data-act="cup" data-k="'+n+'"'+(canUp(n)?'':' disabled')+'>升星（碎片 '+c.sh+' / '+need+'・🪙'+CCOST[c.lv]+'）</button>'+(c.sh>=need&&META.gold<CCOST[c.lv]?'<p class="note">金幣不夠（目前 🪙'+META.gold+'），出征打妖怪可以賺金幣</p>':'')+'</div>':'<p class="note" style="margin-top:12px">已滿星</p>')},
+card:()=>{const n=S.mcard,p=POOL_N[n],c=META.cards[n];const base=[['籤',p.r+'籤'],['職業',TN[p.t]],['站位',ROLE[p.t].pos==='f'?'前排':'後排']];if(!c)return '<h3>'+n+'</h3><p class="note" style="text-align:center">'+(TL()<(p.req||0)?'🔒 廟埕 Lv'+p.req+' 才求得到':'還沒收集，去求籤吧')+'</p>'+effT([p],null,base);
+const need=CNEED[c.lv],at=s=>({...p,a:p.a*CSM[s],h:p.h*CSM[s],g:p.g?p.g*CSM[s]:p.g});const two=S.phase!=='deck'&&need,st=[['星級',two?q=>stars(q.lv):stars(c.lv)]].concat(base);return '<h3>'+n+'</h3>'+(two?effT([{...at(c.lv),lv:c.lv},{...at(c.lv+1),lv:c.lv+1}],['目前','升星後'],st):effT([at(c.lv)],null,st))+(S.phase==='deck'?'':need?'<div class="mcol" style="margin-top:14px"><button class="b gold" data-act="cup" data-k="'+n+'"'+(canUp(n)?'':' disabled')+'>升星（碎片 '+c.sh+' / '+need+'・🪙'+CCOST[c.lv]+'）</button>'+(c.sh>=need&&META.gold<CCOST[c.lv]?'<p class="note">金幣不夠（目前 🪙'+META.gold+'），出征打妖怪可以賺金幣</p>':'')+'</div>':'<p class="note" style="margin-top:12px">已滿星</p>')},
 pause:()=>'<h3>⏸ 暫停</h3><div class="mcol"><button class="b" data-act="modal">▶ 繼續遊戲</button><button class="b alt" data-act="quit">'+(S.confirmQuit?'再按一次確定結束'+(S.phase==='god'||S.phase==='deck'?'':'（守住 '+(S.wave-1)+' 波，依此結算香火和金幣）'):'結束這局，回廟埕')+'</button>'+sndBtns()+'</div>',
 sound:()=>'<h3>🔊 聲音</h3><div class="mcol">'+sndBtns()+'</div>',
 prep:()=>'<h3>🧰 整備</h3>'+prep(),

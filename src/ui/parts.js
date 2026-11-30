@@ -31,8 +31,8 @@ const dmgBody=()=>'<p class="dtot">本局累積傷害 <b>'+nf(S.rdT||0)+'</b></p
 function prep(){const g={};S.army.forEach(u=>{const l=u.lv||1;if(l<3)(g[u.n+'|'+l]=g[u.n+'|'+l]||[]).push(u)});const ms=Object.values(g).filter(a=>a.length>=2).map(a=>{const k=a[0],o=a[1],l=k.lv||1;return '<button class="b sm" data-act="mergeArmy" data-k="'+k.id+','+o.id+'">合成 '+k.n+'（'+LVN[l]+'＋'+LVN[l]+' → '+LVN[l+1]+'）</button>'});
 return '<div class="prep"><div class="side-l"><b>整備</b><span>兵將 '+S.army.length+' / '+cap()+(S.wave<7?'・第 '+(S.wave<4?4:7)+' 波上限 +1':'')+'</span></div>'+(ms.length?'<div class="btns">'+ms.join('')+'</div><p class="note">合成會讓兵將變強，但上場人數變少；也可以保留分開上場撐數量。</p>':'<p class="note">沒有可以合成的兵將（需要兩支同名、同階的籤：一階＋一階＝二階，二階＋二階＝三階）。</p>')+'<div class="side-l"><b>移除兵將</b><span class="note">騰出位子，退還香油錢</span></div><div class="btns">'+S.army.map(u=>'<button class="b alt sm" data-act="sellArmy" data-k="'+u.id+'">✕ '+u.n+((u.lv||1)>1?' '+LVN[u.lv]:'')+'（+'+sellV(u)+'）</button>').join('')+'</div></div>'}
 const art=(p,c)=>'<div class="art'+(c?' '+c:'')+'" style="--tc:'+TC[p.t]+'"><span class="em">'+ico(p.n)+'</span></div>';
-// 兵將數值表格：ps 可以放一或多組數值（例如目前、升星後），heads 是欄位標題
-function effT(ps,heads){const r1=x=>Math.round(x*10)/10,p0=ps[0],rows=[];
+// 兵將數值表格：ps 可以放一或多組數值（例如目前、升星後），heads 是欄位標題，pre 是放在最上面的額外列 [[標題, 值或 p=>值]]
+function effT(ps,heads,pre){const r1=x=>Math.round(x*10)/10,p0=ps[0],rows=(pre||[]).slice();
 if(p0.a)rows.push(['攻擊',p=>r1(p.a)]);if(p0.h)rows.push(['生命',p=>r1(p.h)]);if(p0.g)rows.push(['收入',p=>'+'+Math.round(p.g)+' / 波']);
 if(p0.sp)rows.push(['能力',p=>p.sp==='rand'?'攻擊隨機 0–18':SP[p.sp]]);if(p0.t&&ROLE[p0.t])rows.push(['攻擊範圍',p=>aDesc(p)+' / '+RL(rgOf(p))]);if(p0.tt)rows.push(['嘲諷','附近的妖怪會改打它']);
 const cell=(f,p)=>typeof f==='function'?f(p):f;
