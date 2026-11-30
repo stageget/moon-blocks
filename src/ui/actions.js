@@ -22,8 +22,9 @@ draw:i=>{const n=i===5?5:1,cost=n===5?45:10;if(META.inc<cost)return;META.inc-=co
 if(!c){META.cards[q.n]={lv:1,sh:0};res.push({n:q.n,nw:1})}else if(c.lv>=3){META.inc+=3;res.push({n:q.n,rf:1})}else{c.sh++;res.push({n:q.n})}}
 S.drawRes=res;save();addLog('求籤：'+res.map(x=>(x.god||x.n)+(x.nw?'（新）':'')).join('、'));render();const gd=res.some(x=>x.god);snd(gd||res.some(x=>x.nw)?'great':'good');if(gd)snd('gong');burst('.dres',gd?44:res.some(x=>x.nw)?26:12,gd?['✨','🌟','🏮','🎆']:['✨','⭐','🎋'],gd?220:150)},
 card:(i,k)=>{S.mcard=k;S.modal='card';render()},
+offinfo:i=>{S.moff=+i;S.modal='offer';render()},
 cup:(i,k)=>{const c=META.cards[k];if(!canUp(k))return;META.gold-=CCOST[c.lv];c.sh-=CNEED[c.lv];c.lv++;save();addLog('「'+k+'」升到 '+c.lv+' 星');render();snd('great')},
-pick:i=>{S.cur={...S.offer[i],tier:'norm'};S.mergeNote='';S.streak=0;S.lastRes=null;S.phase='throw';
+pick:i=>{S.modal=null;S.cur={...S.offer[i],tier:'norm'};S.mergeNote='';S.streak=0;S.lastRes=null;S.phase='throw';
 if(S.pity){S.pity=false;S.cur.tier='god';S.sub='怨氣化為神助，直接成為神籤！';finish()}else{S.tstate='ready';S.sub='把筊杯擲出去吧'}render();if(S.cur.tier==='god'){snd('great');burst('.table',40,['✨','🌟','🎆'],240)}},
 reroll:()=>{const c=rcost();if(S.gold<c)return;S.gold-=c;offer();render()},
 ward:()=>{if(S.gold<20)return;S.gold-=20;S.ward++;addLog('買了一張免陰筊');render()},
