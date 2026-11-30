@@ -13,8 +13,10 @@ import {PITY, canUp, gAv, glk, godUp, owned} from '../game/meta.js';
 import {LTH, canMerge, cap, hasMate, lvt, mult, perWave, rcost, sellV, units} from '../game/run.js';
 import {CTAB, STOP, art, blessBtn, det, dmgList, eff, effH, ladder, tile, troops} from './parts.js';
 
+// 版本號：打包時由 vite.config.js 注入，直接用原生模組跑時沒有這個值
+const VER=typeof __VER__!=='undefined'?__VER__:'開發版';
 const V={
-title:()=>'<div class="ttl"><div class="lanterns">'+[0,1,2,3,4,5,6].map(i=>'<span style="--i:'+i+'">🏮</span>').join('')+'</div><h1 class="logo">擲筊守廟</h1><p class="tag">擲出聖筊・守住廟門</p><div class="ttl-scene">'+GODS.slice(0,2).map(g=>godSvg(g.n)).join('')+templeSvg()+GODS.slice(2).map(g=>godSvg(g.n)).join('')+'</div><button class="b gold big-b pulse" data-act="home">開始遊戲</button><p class="ver">試玩版</p></div>',
+title:()=>'<div class="ttl"><div class="lanterns">'+[0,1,2,3,4,5,6].map(i=>'<span style="--i:'+i+'">🏮</span>').join('')+'</div><h1 class="logo">擲筊守廟</h1><p class="tag">擲出聖筊・守住廟門</p><div class="ttl-scene">'+GODS.slice(0,2).map(g=>godSvg(g.n)).join('')+templeSvg()+GODS.slice(2).map(g=>godSvg(g.n)).join('')+'</div><button class="b gold big-b pulse" data-act="home">開始遊戲</button><p class="ver">試玩版・'+VER+'</p></div>',
 home:()=>{const up=godUp()||owned().some(canUp),cur=nextLv(),sel=LV_[S.sel]?S.sel:cur,L=LV_[sel],r=lvRec(sel),op=lvOpen(sel);let its='';
 LVS.forEach((q,i)=>{if(q.i===1){const lk=!lvOpen(q.k);its+='<div class="gate'+(lk?' lock':'')+'"><span>'+CH[q.c].ic+'</span><b>第'+'一二三四五'[q.c]+'章</b><em>'+CH[q.c].n+'</em>'+(lk?'<i>🔒 打通 '+LVS[i-1].k+'</i>':'')+'</div>'}
 const rr=lvRec(q.k),o=lvOpen(q.k),st=!o?' lock':lvClr(q.k)?' clr':'',c=q.k===cur&&o&&!lvClr(q.k)?' cur':'';
