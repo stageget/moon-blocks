@@ -4,7 +4,7 @@ const POOL=[
 {n:'小鬼兵',r:'中',t:'戰',a:4,h:8},{n:'鄉勇',r:'中',t:'戰',a:4,h:9},{n:'八家將',r:'上',t:'戰',a:6.7,h:12.3,rg:100},{n:'順風耳',r:'上',t:'射',a:5.6,h:4.5,rg:400,ss:'pair'},{n:'八卦鏡',r:'中',t:'法',a:5,h:3,rg:340,mg:{n:3,m:'beam'}},{n:'風獅爺',r:'上',t:'坦',a:2.2,h:24.6,tt:1},{n:'石獅',r:'中',t:'戰',a:5,h:10},{n:'弓兵',r:'中',t:'射',a:4,h:4,rg:400},{n:'符咒',r:'中',t:'法',a:4,h:2,rg:320,mg:{n:3,m:'blast'}},{n:'鞭炮',r:'中',t:'法',a:6,h:1,rg:260,mg:{n:5,m:'blast',r:140}},
 {n:'石敢當',r:'中',t:'坦',a:1,h:18},{n:'門神',r:'上',t:'坦',a:2.2,h:22.4},{n:'竹籬',r:'中',t:'坦',a:0,h:16},
 {n:'香爐',r:'中',t:'輔',a:0,h:3,g:4},{n:'廟公',r:'中',t:'輔',a:1,h:5,g:2,sp:'heal'},{n:'燈籠',r:'中',t:'輔',a:1,h:2,sp:'atk10'},{n:'平安符',r:'中',t:'輔',a:0,h:3,sp:'hp15'},
-{n:'破釜沉舟',r:'下下',t:'戰',a:16,h:3,ss:'berserk'},{n:'瘋道士',r:'下',t:'法',a:0,h:3,sp:'rand',rg:300,mg:{n:0,m:'blast'}},{n:'枯井',r:'下',t:'坦',a:0,h:40,ss:'well'},
+{n:'破釜沉舟',r:'下下',t:'戰',a:16,h:3,ss:'berserk'},{n:'瘋道士',r:'下',t:'法',a:9,h:3,rg:300,ss:'talis'},{n:'枯井',r:'下',t:'坦',a:0,h:40,ss:'well'},
 {n:'借運',r:'下下',t:'輔',a:0,h:1,sp:'grudge',ss:'luck'},{n:'黑貓',r:'下下',t:'射',a:3,h:3,sp:'laugh',rg:380,ss:'curse'},
 {n:'虎爺',r:'上',t:'戰',a:6.7,h:15.7,req:5,rg:100}];
 const POOL_N=Object.fromEntries(POOL.map(p=>[p.n,p])),STARTER=['小鬼兵','鄉勇','竹籬','石敢當','弓兵','符咒','香爐','廟公'],CSM={1:1,2:1.2,3:1.45,4:1.75,5:2.1},CNEED={1:5,2:10,3:20,4:40},CCOST={1:300,2:800,3:1500,4:3000};
@@ -16,13 +16,13 @@ const IC={千里眼:'👁️',順風耳:'👂',鄉勇:'🧑‍🌾',八家將:'�
 const ico=n=>IC[n]||'✦',TN={戰:'戰士',坦:'坦克',射:'射手',法:'法師',輔:'輔助'};
 const TC={戰:'#d8452f',坦:'#3f78c4',射:'#2f9a5b',法:'#8a55c9',輔:'#d9a21b'};
 const rgOf=p=>p.rg||ROLE[p.t].rng,mgOf=p=>p.mg||(p.t==='法'?{n:3,m:'blast'}:null),RL=r=>r<150?'近':r<=350?'中':r<=450?'遠':'超遠',MGT={blast:'爆炸',chain:'連鎖',beam:'貫穿'};
-const aDesc=p=>p.ss==='thunder'?'落雷・小範圍':p.ss==='pierce'?'貫穿・最多 '+SSV.pierce.n[(p.lv||1)-1]+' 隻':p.sp==='heal'?'治療隊友':mgOf(p)?'最多 '+(mgOf(p).n||'1–5')+' 隻・'+MGT[mgOf(p).m]:'單體';
+const aDesc=p=>p.ss==='talis'?'隨機符咒':p.ss==='thunder'?'落雷・小範圍':p.ss==='pierce'?'貫穿・最多 '+SSV.pierce.n[(p.lv||1)-1]+' 隻':p.sp==='heal'?'治療隊友':mgOf(p)?'最多 '+(mgOf(p).n||'1–5')+' 隻・'+MGT[mgOf(p).m]:'單體';
 const ROLE={戰:{n:'戰士',pos:'f',mel:1,cd:1,blk:2,rng:90},坦:{n:'坦克',pos:'f',mel:1,cd:1.3,blk:3,rng:80},射:{n:'射手',pos:'b',cd:1.1,rng:430,proj:'arrow',blk:1},法:{n:'法師',pos:'b',cd:1.8,rng:330,proj:'orb',aoe:75,blk:1},輔:{n:'輔助',pos:'b',cd:1.5,rng:260,proj:'arrow',blk:1}};
 
 // 數值放大 10 倍（攻擊、血量），讓傷害數字比較可觀；妖怪、廟、補血也一起乘 SCALE
 const SCALE=10;POOL.forEach(p=>{p.a*=SCALE;p.h*=SCALE});
 // 上上籤專屬能力：每種能力的數值依階級（一階／二階／三階）變強，battle.js 讀 SSV、詳情顯示 SS
-const SSV={thunder:{r:[90,120,120],bolts:[3,3,5]},pierce:{n:[3,3,4],kb:[30,30,50]},bell:{dr:[.3,.3,.4],sh:[.4,.4,.6]},fortune:{p:[.15,.2,.25]},crit:{p:[.25,.3,.35],m:2.5},berserk:{m:[2,2.5,3]},luck:{p:[.1,.15,.2],c:[5,4,3]},curse:{v:[.2,.25,.3],t:4},well:{g:[10,20,30],dr:.2}};
+const SSV={thunder:{r:[90,120,120],bolts:[3,3,5]},pierce:{n:[3,3,4],kb:[30,30,50]},bell:{dr:[.3,.3,.4],sh:[.4,.4,.6]},fortune:{p:[.15,.2,.25]},crit:{p:[.25,.3,.35],m:2.5},berserk:{m:[2,2.5,3]},luck:{p:[.1,.15,.2],c:[5,4,3]},curse:{v:[.2,.25,.3],t:4},well:{g:[10,20,30],dr:.2},talis:{fail:[.15,.1,.05],dur:[1,1.3,1.6],w:{fire:.35,ice:.25,stun:.15,bolt:.10}}};
 const pc=x=>Math.round(x*100)+'%';
 const SS={thunder:{n:'天雷',d:l=>'攻擊改成從天而降的落雷，打中目標周圍一圈的所有妖怪；每第 3 次攻擊再隨機連劈 '+SSV.thunder.bolts[l-1]+' 道雷'},
  pierce:{n:'長槍貫穿',d:l=>'每次攻擊刺穿一直線，最多打到 '+SSV.pierce.n[l-1]+' 隻，並把妖怪往後推'},
@@ -33,6 +33,7 @@ const SS={thunder:{n:'天雷',d:l=>'攻擊改成從天而降的落雷，打中�
  luck:{n:'借來的好運',d:l=>'每次擲筊，只要有香油錢就自動花 '+SSV.luck.c[l-1]+'，換這一擲聖筊機率 +'+pc(SSV.luck.p[l-1])},
  curse:{n:'厄運纏身',d:l=>'被黑貓打中的妖怪會被詛咒 '+SSV.curse.t+' 秒，期間受到的所有傷害 +'+pc(SSV.curse.v[l-1])},
  well:{n:'枯井見底',d:l=>'戰鬥中香油錢少於 '+SSV.well.g[l-1]+' 時，自動嘲諷附近的妖怪，受到的傷害 -'+pc(SSV.well.dr)+'；錢多了就自動關掉'},
+ talis:{n:'亂畫符',d:l=>'每次攻擊隨機丟一種符：火符（範圍爆炸）、冰符（減速）、定身符（定住）、雷符（3 倍傷害）；有 '+pc(SSV.talis.fail[l-1])+' 機率畫壞炸到自己'},
  crit:{n:'洞察弱點',d:l=>'優先瞄準 BOSS；每次攻擊有 '+pc(SSV.crit.p[l-1])+' 機率暴擊，造成 2.5 倍傷害'}};
 // 籤等：五種，由好到壞；RATE 是求籤時抽到各籤等的機率，RCM 是升星金幣倍率（好籤升級比較貴）
 // 求籤價格：單抽 100 香火、十抽 880 香火（88 折）
