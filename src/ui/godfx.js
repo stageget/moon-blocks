@@ -27,7 +27,7 @@ function unitDemo(n,lv){const p=POOL_N[n],a={...p,tier:'norm',lv:1},R=ROLE[p.t],
  const cv=$('demo');if(!cv)return;const r=cv.getBoundingClientRect(),d=Math.min(1.5,window.devicePixelRatio||1);cv.width=Math.max(1,Math.round(r.width*d));cv.height=Math.max(1,Math.round(r.height*d));
  const add=o=>B.fx.push(Object.assign({t:0,life:.7},o)),num=(e,v,col)=>add({k:'n',x:e.x,lat:e.lat,txt:(col?'+':'')+Math.round(v),col:col||'#ffe08a',fly:e.fly});
  const ss=p.ss,hit=(e,v)=>{if(e.dead)return;if(e.cur>0)v*=1+e.curV;e.hp-=v;e.hitT=.15;num(e,v);if(e.hp<=0){e.dead=true;e.dieT=.5;if(ss==='fortune'&&Math.random()<.5){add({k:'n',x:e.x,lat:e.lat,txt:'🧧+1',col:'#ffd36a'});for(let i=0;i<3;i++){const an=-Math.PI/2+(Math.random()-.5)*1.6,v2=80+Math.random()*80;add({k:'cn',x:e.x,lat:e.lat,vx:Math.cos(an)*v2,vy:Math.sin(an)*v2,sp:Math.random()*8,life:.7})}}}};
- const strike=(x,lat,rr)=>{B.es.filter(e=>!e.dead&&Math.hypot(e.x-x,(e.lat-lat)*240)<=rr).forEach(e=>hit(e,atk));add({k:'bolt',x,lat,rad:rr,life:.45,z:Math.random()})};let tc=0,bellT=1.5;
+ const strike=(x,lat,rr,m=1)=>{B.es.filter(e=>!e.dead&&Math.hypot(e.x-x,(e.lat-lat)*240)<=rr).forEach(e=>hit(e,atk*m));add({k:'bolt',x,lat,rad:rr,life:.45,z:Math.random()})};let tc=0,bellT=1.5;
  const KS=['妖','狐','水','飛'];let ki=0,last=0;
  const loop=ts=>{if(!document.body.contains(cv)||S.modal!=='unitfx')return;const dt=last?Math.min(.05,(ts-last)/1000):0;last=ts;B.t+=dt;
   B.sp-=dt;if(B.sp<=0&&B.es.filter(e=>!e.dead).length<5){B.sp=1.1;const k=KS[ki++%KS.length];B.es.push({...foe(k,Math.min(1060,me.x+me.rng+260),.25+Math.random()*.5),hp:atk*3,mh:atk*3})}
@@ -42,7 +42,7 @@ function unitDemo(n,lv){const p=POOL_N[n],a={...p,tier:'norm',lv:1},R=ROLE[p.t],
      else if(k==='ice'){near2(tg.x,tg.lat,110).forEach(e=>{e.slw=3;hit(e,atk*.4)});add({k:'r',x:tg.x,lat:tg.lat,rad:110,col:'#bfe8ff',life:.5});add({k:'zone',x:tg.x,lat:tg.lat,rad:110,ty:'ice',life:1.4})}
      else if(k==='stun'){tg.stun=1.5;hit(tg,atk*.6);add({k:'n',x:tg.x,lat:tg.lat,txt:'定！',col:'#ffe14f',big:1})}
      else{hit(tg,atk*3);add({k:'bolt',x:tg.x,lat:tg.lat,rad:40,life:.4,z:Math.random()})}}
-    else if(ss==='thunder'){strike(tg.x,tg.lat,SSV.thunder.r[0]);if(++tc%3===0){const al=B.es.filter(e=>!e.dead);for(let i=0;i<SSV.thunder.bolts[0]&&al.length;i++){const e=al[Math.floor(Math.random()*al.length)];strike(e.x,e.lat,SSV.thunder.r[0]*.7)}}}
+    else if(ss==='thunder'){strike(tg.x,tg.lat,SSV.thunder.r[0]);if(++tc%3===0){const al=B.es.filter(e=>!e.dead);for(let i=0;i<SSV.thunder.bolts[0]&&al.length;i++){const e=al[Math.floor(Math.random()*al.length)];strike(e.x,e.lat,SSV.thunder.r[0]*.7,SSV.thunder.bm)}}}
      else if(ss==='pierce'){const hs=[tg,...B.es.filter(e=>e!==tg&&!e.dead&&e.x>=tg.x&&e.x<=tg.x+140&&Math.abs(e.lat-tg.lat)<.3).sort((a,b)=>a.x-b.x)].slice(0,SSV.pierce.n[0]),far=hs[hs.length-1];hs.forEach(e=>{hit(e,atk);if(!e.dead){e.kbD=SSV.pierce.kb[0];e.kbT=.25;e.stun=.55;add({k:'r',x:e.x,lat:e.lat,rad:45,col:'#d8c8a8',life:.4});add({k:'n',x:e.x,lat:e.lat,txt:'擊退',col:'#f3e6c8'})}});add({k:'thr',x:me.x,lat:me.lat,x2:far.x+30,lat2:far.lat,life:.25})}
      else if(ss==='crit'){const cr=Math.random()<SSV.crit.p[0];B.pr.push({x:me.x,lat:me.lat,t:tg,tx:tg.x,tl:tg.lat,d:atk*(cr?SSV.crit.m:1),ty:R.proj,crit:cr})}
      else if(mg&&mg.m==='chain'){const pts=[{x:me.x,lat:me.lat},{x:tg.x,lat:tg.lat}],hs=[tg];let v=atk;hit(tg,v);for(const e of B.es)if(hs.length<mg.n&&!e.dead&&!hs.includes(e)){v*=.85;hit(e,v);hs.push(e);pts.push({x:e.x,lat:e.lat})}add({k:'z',pts,life:.28,x:tg.x,lat:tg.lat})}
