@@ -16,8 +16,8 @@ const tmOf=u=>u.tm||TIERS[u.tier].m,mult=u=>tmOf(u)*LV[u.lv||1];
 const LTH=k=>themeOf(k);
 // 每波小怪數量（第 1 波 18 隻，第 10 波 72 隻）；數量多，所以單隻小怪的血量、攻擊、金幣、漏怪傷害用 MOB 打折
 const MOB={hp:.3,atk:.4,coin:1/3,leak:1/3};
-// 難度曲線：第 3 波起每批混入精英怪；第 6 波起小怪血量逐波加重；第 5 波 BOSS 是完整版的六成；最終 BOSS 血量 75%，剩一半時狂暴
-const ELITE={hp:4,atk:2,coin:6,leak:3},BOSS5={hp:.6,atk:.8},BOSS10={hp:.75},ENRAGE={at:.5,spd:1.6,atk:1.3,adds:2};
+// 難度曲線：第 3 波起每批混入精英怪；第 6 波起小怪血量逐波加重；第 5 波 BOSS 血量 35%；最終 BOSS 血量 45%，剩一半時狂暴
+const ELITE={hp:4,atk:2,coin:6,leak:3},BOSS5={hp:.35,atk:.8},BOSS10={hp:.45},ENRAGE={at:.5,spd:1.6,atk:1.3,adds:2};
 const mobCurve=w=>1+Math.max(0,w-5)*.0625,eliteN=w=>w<3?0:w<6?3:6;
 const foeHp=(E,w,el)=>EHP(w)*(E.boss?E.hp*(w<10?BOSS5.hp:BOSS10.hp):E.hp*MOB.hp*mobCurve(w)*(el?ELITE.hp:1)),foeAtk=(E,w,el)=>EAT(w)*(E.boss?E.atk*(w<10?BOSS5.atk:1):E.atk*MOB.atk*(el?ELITE.atk:1));
 function waveList(w){const n=12+6*w,L=[],W=LTH(S.lvl).w,ks=Object.keys(W),tot=ks.reduce((s,k)=>s+W[k],0);for(let i=0;i<n;i++){let x=Math.random()*tot,k=ks[0];for(const q of ks){x-=W[q];if(x<=0){k=q;break}}L.push(k)}{const ne=eliteN(w);for(let i=0;i<ne;i++){const j=Math.floor(n*(i+.5)/ne);L[j]=L[j]+'*'}}/* 字尾 * 代表精英怪 */if(w===5)L.splice(Math.floor(n*.6),0,bossOf(S.lvl));if(w===10)L.push(bossOf(S.lvl));return L}
