@@ -62,10 +62,10 @@ B.fx.push({k:'z',pts,t:0,life:.28,x:tg.x,lat:tg.lat})}
 else{const row=B.es.filter(e=>!e.dead&&e.x>=u.x&&e.x<=u.x+u.rng&&Math.abs(e.lat-tg.lat)<=.18).sort((a,b)=>a.x-b.x).slice(0,mg.n);if(!row.includes(tg)){row.pop();row.unshift(tg)}row.forEach(e=>dmgE(e,e===tg?u.atk:u.atk*SPLASH,u.k));
 B.fx.push({k:'b',x:u.x,lat:u.lat,x2:Math.min(1060,u.x+u.rng),l2:tg.lat,t:0,life:.25})}}
 const TR=.34;
-// 后羿「射日」：以后羿為中心，金箭朝前方扇形射出（一階 3 支／二階 6 支／三階 9 支，每支傷害 = 攻擊力 ÷ 支數；扇形角度隨支數變寬，9 支時 -70°～70°），飛出戰場才消失，沿路穿透（每支箭每隻妖怪只打一次）
+// 后羿「射日」：以后羿為中心，金箭朝前方扇形射出（一階 3 支／二階 6 支／三階 9 支，每支 40% 傷害；扇形角度隨支數變寬，9 支時 -70°～70°），飛出戰場才消失，沿路穿透（每支箭每隻妖怪只打一次）
 // SUNK：路線（lat）換算成距離的比例，約等於手機直式畫面的寬高比，讓扇形在畫面上看起來角度平均
 const SUNK=520;
-function sunArrows(x,lat,atk,lv,k){const n=SSV.sun.n[(lv||1)-1],h=70*(n-1)/8,d=atk/n,out=[];for(let i=0;i<n;i++){const a=(-h+2*h*i/(n-1))*Math.PI/180;out.push({ln:1,sun:1,x,lat,vx:Math.cos(a)*1100,vl:Math.sin(a)*1100/SUNK,d,k,hit:new Set(),ty:'arrow',age:0})}return out}
+function sunArrows(x,lat,atk,lv,k){const n=SSV.sun.n[(lv||1)-1],h=70*(n-1)/8,d=atk*SSV.sun.m,out=[];for(let i=0;i<n;i++){const a=(-h+2*h*i/(n-1))*Math.PI/180;out.push({ln:1,sun:1,x,lat,vx:Math.cos(a)*1100,vl:Math.sin(a)*1100/SUNK,d,k,hit:new Set(),ty:'arrow',age:0})}return out}
 // 金箭每格移動：掃過的線段附近（26）的妖怪都會被打到；回傳 true 代表飛出戰場
 function lnStep(pr,dt,es,onHit){const x0=pr.x,l0=pr.lat;pr.x+=pr.vx*dt;pr.lat+=pr.vl*dt;pr.age+=dt;pr.tx=pr.x+pr.vx*.05;pr.tl=pr.lat+pr.vl*.05;
  const ax=pr.x-x0,al=(pr.lat-l0)*240,L2=ax*ax+al*al||1;for(const e of es){if(e.dead||pr.hit.has(e))continue;const t=Math.max(0,Math.min(1,((e.x-x0)*ax+(e.lat-l0)*240*al)/L2));if(Math.hypot(e.x-(x0+ax*t),(e.lat-l0)*240-al*t)<=26){pr.hit.add(e);onHit(e)}}
