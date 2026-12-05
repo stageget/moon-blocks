@@ -130,7 +130,7 @@ for(const e of B.es)if(!e.dead&&e.tg===u){const [ex,ey]=P(e.x,e.lat);c.strokeSty
 L.sort((a,b)=>a[0]-b[0]).forEach(z=>z[1]());
 for(const pr of B.pr){const [x,y]=P(pr.x,pr.lat),yy=y-U*.55;if(pr.ty==='orb'){const rg=c.createRadialGradient(x,yy,0,x,yy,10);rg.addColorStop(0,'#fff');rg.addColorStop(.4,'#c79bff');rg.addColorStop(1,'rgba(199,155,255,0)');c.fillStyle=rg;c.beginPath();c.arc(x,yy,10,0,7);c.fill()}
 else if(pr.ty==='gold'){c.drawImage(glow('#ffd36a'),x-14,yy-14,28,28);c.fillStyle='#ffd36a';c.beginPath();c.arc(x,yy,5,0,7);c.fill()}
-else{const [tx,ty]=P(pr.tx,pr.tl),a=Math.atan2(ty-y,tx-x);c.strokeStyle='#fff3dd';c.lineWidth=2;c.beginPath();c.moveTo(x-Math.cos(a)*12,yy-Math.sin(a)*12);c.lineTo(x,yy);c.stroke()}}
+else{const [tx,ty]=P(pr.tx,pr.tl),a=Math.atan2(ty-y,tx-x),L=pr.sun?30:12;if(pr.sun)c.drawImage(glow('#ffd36a'),x-12,yy-12,24,24);c.strokeStyle=pr.sun?'#ffd36a':'#fff3dd';c.lineWidth=pr.sun?3:2;c.beginPath();c.moveTo(x-Math.cos(a)*L,yy-Math.sin(a)*L);c.lineTo(x,yy);c.stroke()}}
 for(const f of B.fx){const [x,y]=P(f.x,f.lat),k=f.t/f.life;if(skFx(f,x,y,k))continue;if(f.k==='n'){c.globalAlpha=1-k;txt(f.txt,x,y-U*(f.fly?1.9:1.15)-k*36,f.big?22:Math.max(12,U*.2),f.col);c.globalAlpha=1}
 else if(f.k==='r'){const rr=f.rad*SC*(.4+k*.8);c.strokeStyle=f.col;c.globalAlpha=1-k;c.lineWidth=4;c.beginPath();c.ellipse(x,y-U*.3,rr,rr*(land?.45:1),0,0,7);c.stroke();c.globalAlpha=1}
 else if(f.k==='s'){const s=U*.32,yy=y-U*.5;c.strokeStyle='rgba(255,255,255,'+(1-k)+')';c.lineWidth=3;c.beginPath();c.moveTo(x-s,yy-s);c.lineTo(x+s,yy+s);c.moveTo(x+s,yy-s);c.lineTo(x-s,yy+s);c.stroke()}}
