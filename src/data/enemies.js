@@ -39,8 +39,10 @@ const CHN=[{},{妖:'臭豆腐小妖',狐:'香腸狐精',水:'珍奶水鬼',飛:'
 const SNACK={3:{殭:1,妖:1}},snackOf=(x,ch)=>!!(SNACK[ch]||{})[x],SNK={at:.3,heal:.3,t:1};
 // 停車場（第三章）騎車的小怪：跑比較快，第一次被打中會摔車變慢（RIDE 是速度倍率）
 const RIDE={2:{妖:1.6,狐:1.5}},rideOf=(x,ch)=>(RIDE[ch]||{})[x]||0;
-const enFeat=(x,ch)=>rideOf(x,ch)?'騎車很快，打中就摔車':snackOf(x,ch)?'血少會吃東西回血':EN[x].f;
+// 跑車妖王（第三章）：開跑車衝進來，血被打掉 CAR.at 比例就爆胎、回到原速
+const CAR={ch:2,k:'王',m:2.5,at:.75},carOf=(x,ch)=>ch===CAR.ch&&x===CAR.k?CAR.m:0;
+const enFeat=(x,ch)=>carOf(x,ch)?'開跑車衝刺，打掉兩成五血就爆胎':rideOf(x,ch)?'騎車很快，打中就摔車':snackOf(x,ch)?'血少會吃東西回血':EN[x].f;
 const chOf=k=>(LV_[k]||LVS[0]).c,enName=(x,ch)=>(CHN[ch]||{})[x]||EN[x].n;
-const tipsOf=k=>[...foesOf(k),bossOf(k)].map(x=>EN[x].tp.replace(EN[x].n,enName(x,chOf(k)))+(rideOf(x,chOf(k))?'；騎機車衝很快，第一次被打中就會摔車變慢，射程遠的兵將最好用':'')+(snackOf(x,chOf(k))?'；血量剩三成時會停下來吃東西回血，要趁牠吃完前打倒':''));
+const tipsOf=k=>[...foesOf(k),bossOf(k)].map(x=>EN[x].tp.replace(EN[x].n,enName(x,chOf(k)))+(rideOf(x,chOf(k))?'；騎機車衝很快，第一次被打中就會摔車變慢，射程遠的兵將最好用':'')+(carOf(x,chOf(k))?'；開跑車衝很快，血被打掉兩成五就會爆胎變慢，射程遠的兵將趁牠衝到前排前先打':'')+(snackOf(x,chOf(k))?'；血量剩三成時會停下來吃東西回血，要趁牠吃完前打倒':''));
 
-export {EN, THEMES, bossOf, foesOf, themeOf, tipsOf, chOf, enName, rideOf, enFeat, snackOf, SNK};
+export {EN, THEMES, bossOf, foesOf, themeOf, tipsOf, chOf, enName, rideOf, enFeat, snackOf, SNK, carOf, CAR};
