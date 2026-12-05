@@ -17,6 +17,8 @@ const LTH=k=>themeOf(k);
 // 每波小怪數量（第 1 波 18 隻，第 10 波 72 隻）；數量多，所以單隻小怪的血量、攻擊、金幣、漏怪傷害用 MOB 打折
 const MOB={hp:.3,atk:.4,coin:1/3,leak:1/3};
 // 難度曲線：第 3 波起每批混入精英怪；第 6 波起小怪血量逐波加重；第 5 波 BOSS 血量 35%；最終 BOSS 血量 45%，剩一半時狂暴
+// 漏怪傷害上限（佔神明血量）：後面章節難度倍率高，一隻精英飛怪漏掉就可能扣光神明，所以設上限
+const LEAKCAP={mob:.08,el:.2,boss:.5};
 const ELITE={hp:4,atk:2,coin:6,leak:3},BOSS5={hp:.35,atk:.8},BOSS10={hp:.45},ENRAGE={at:.5,spd:1.6,atk:1.3,adds:2};
 const mobCurve=w=>1+Math.max(0,w-5)*.0625,eliteN=w=>w<3?0:w<6?3:6;
 const foeHp=(E,w,el)=>EHP(w)*(E.boss?E.hp*(w<10?BOSS5.hp:BOSS10.hp):E.hp*MOB.hp*mobCurve(w)*(el?ELITE.hp:1)),foeAtk=(E,w,el)=>EAT(w)*(E.boss?E.atk*(w<10?BOSS5.atk:1):E.atk*MOB.atk*(el?ELITE.atk:1));
@@ -79,4 +81,4 @@ function goHome(){setS({phase:'home',army:[],log:[],god:null,foe:null,wave:1,gol
 
 // 順風耳「順風千里」：陣容裡有千里眼時，射程和千里眼一樣（整備畫面顯示用；戰鬥中 battle.js 會依千里眼是否還活著即時切換）
 const rgEff=a=>a.ss==='pair'&&S.army.some(x=>x.n==='千里眼')?Math.max(rgOf(a),rgOf(POOL_N['千里眼'])):rgOf(a);
-export {ELITE, ENRAGE, foeHp, foeAtk, luckOf, rgEff, tmOf, placeNew, MOB, mult, LTH, EHP, EAT, SM_, offer, perWave, rcost, addLog, power, income, odds, newRun, cap, sellV, merge, sell, finish, lvt, byId, lab, canMerge, hasMate, mkUnits, units, doThrow, endRun, startPick, goHome};
+export {LEAKCAP, ELITE, ENRAGE, foeHp, foeAtk, luckOf, rgEff, tmOf, placeNew, MOB, mult, LTH, EHP, EAT, SM_, offer, perWave, rcost, addLog, power, income, odds, newRun, cap, sellV, merge, sell, finish, lvt, byId, lab, canMerge, hasMate, mkUnits, units, doThrow, endRun, startPick, goHome};
