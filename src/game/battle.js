@@ -62,15 +62,15 @@ B.fx.push({k:'z',pts,t:0,life:.28,x:tg.x,lat:tg.lat})}
 else{const row=B.es.filter(e=>!e.dead&&e.x>=u.x&&e.x<=u.x+u.rng&&Math.abs(e.lat-tg.lat)<=.18).sort((a,b)=>a.x-b.x).slice(0,mg.n);if(!row.includes(tg)){row.pop();row.unshift(tg)}row.forEach(e=>dmgE(e,e===tg?u.atk:u.atk*SPLASH,u.k));
 B.fx.push({k:'b',x:u.x,lat:u.lat,x2:Math.min(1060,u.x+u.rng),l2:tg.lat,t:0,life:.25})}}
 const TR=.34;
-// 后羿「射日」：以后羿為中心，9 支金箭朝前方扇形 9 個角度射出（-70°～70°），飛出戰場才消失，沿路穿透（每支箭每隻妖怪只打一次）
+// 后羿「射日」：以后羿為中心，金箭朝前方扇形射出（一階 3 支／二階 6 支／三階 9 支，每支傷害 = 攻擊力 ÷ 支數；扇形角度隨支數變寬，9 支時 -70°～70°），飛出戰場才消失，沿路穿透（每支箭每隻妖怪只打一次）
 // SUNK：路線（lat）換算成距離的比例，約等於手機直式畫面的寬高比，讓扇形在畫面上看起來角度平均
 const SUNK=520;
-function sunArrows(x,lat,d,k){const n=SSV.sun.n,out=[];for(let i=0;i<n;i++){const a=(-70+140*i/(n-1))*Math.PI/180;out.push({ln:1,sun:1,x,lat,vx:Math.cos(a)*1100,vl:Math.sin(a)*1100/SUNK,d,k,hit:new Set(),ty:'arrow',age:0})}return out}
+function sunArrows(x,lat,atk,lv,k){const n=SSV.sun.n[(lv||1)-1],h=70*(n-1)/8,d=atk/n,out=[];for(let i=0;i<n;i++){const a=(-h+2*h*i/(n-1))*Math.PI/180;out.push({ln:1,sun:1,x,lat,vx:Math.cos(a)*1100,vl:Math.sin(a)*1100/SUNK,d,k,hit:new Set(),ty:'arrow',age:0})}return out}
 // 金箭每格移動：掃過的線段附近（26）的妖怪都會被打到；回傳 true 代表飛出戰場
 function lnStep(pr,dt,es,onHit){const x0=pr.x,l0=pr.lat;pr.x+=pr.vx*dt;pr.lat+=pr.vl*dt;pr.age+=dt;pr.tx=pr.x+pr.vx*.05;pr.tl=pr.lat+pr.vl*.05;
  const ax=pr.x-x0,al=(pr.lat-l0)*240,L2=ax*ax+al*al||1;for(const e of es){if(e.dead||pr.hit.has(e))continue;const t=Math.max(0,Math.min(1,((e.x-x0)*ax+(e.lat-l0)*240*al)/L2));if(Math.hypot(e.x-(x0+ax*t),(e.lat-l0)*240-al*t)<=26){pr.hit.add(e);onHit(e)}}
  return pr.x>1120||pr.x<-40||pr.lat<-.08||pr.lat>1.08}
-function volley(u,d){S.B.pr.push(...sunArrows(u.x,u.lat,d,u.k));addFx({k:'sunb',x:u.x,lat:u.lat,life:.7})}
+function volley(u){S.B.pr.push(...sunArrows(u.x,u.lat,u.atk,u.a.lv,u.k));addFx({k:'sunb',x:u.x,lat:u.lat,life:.7})}
 function taunter(x,l,not){let b=null;for(const u of S.B.us)if(u.tt&&u!==not&&u.hp>0&&Math.abs(u.x-x)<=140&&Math.abs(u.lat-l)<=TR&&(!b||Math.abs(u.lat-l)<Math.abs(b.lat-l)))b=u;return b}
 function tick(dt){const B=S.B,g=B.god;B.t+=dt;B.skG=Math.max(0,B.skG-dt);
 if(B.q.length){if(B.gap>0){B.gap-=dt;if(B.gap>1.5&&!B.es.some(e=>!e.dead))B.gap=1.5;const s=Math.ceil(B.gap);if(s>0&&s!==B.gapS){B.gapS=s;B.line='下一批妖怪 '+s+' 秒後來襲'}if(B.gap<=0){B.banner={txt:'第'+'一二三'[B.bi-1]+'批來襲！',t:0};B.spawnT=0}}
@@ -109,7 +109,7 @@ else if(tg&&ss==='talis'){const l=(u.a.lv||1)-1,T=SSV.talis,du=T.dur[l];u.atkT=A
   else if(k==='stun'){tg.stun=(tg.boss?.5:1.5)*du;dmgE(tg,u.atk*.6,u.k);addFx({k:'n',x:tg.x,lat:tg.lat,txt:'定！',col:'#ffe14f',big:1})}
   else{dmgE(tg,u.atk*3,u.k);addFx({k:'bolt',x:tg.x,lat:tg.lat,rad:40,life:.4,z:Math.random()})}}}
 else if(tg&&ss==='crit'){const cr=Math.random()<SSV.crit.p[(u.a.lv||1)-1];B.pr.push({x:u.x,lat:u.lat,t:tg,tx:tg.x,tl:tg.lat,d:u.atk*(cr?SSV.crit.m:1),k:u.k,ty:u.R.proj,crit:cr});u.atkT=ATK_T;u.cd=u.R.cd}
-else if(tg&&ss==='sun'){B.pr.push({x:u.x,lat:u.lat,t:tg,tx:tg.x,tl:tg.lat,d:u.atk,k:u.k,ty:u.R.proj,bow:1});u.tc=(u.tc||0)+1;if(u.tc%SSV.sun.every===0){volley(u,u.atk*SSV.sun.m[(u.a.lv||1)-1]);addFx({k:'n',x:u.x,lat:u.lat,txt:'射日！',col:'#ffd36a',big:1});B.line=u.a.n+'射日，九箭齊發！'}u.atkT=ATK_T;u.cd=u.R.cd}
+else if(tg&&ss==='sun'){B.pr.push({x:u.x,lat:u.lat,t:tg,tx:tg.x,tl:tg.lat,d:u.atk,k:u.k,ty:u.R.proj,bow:1});u.tc=(u.tc||0)+1;if(u.tc%SSV.sun.every===0){volley(u);addFx({k:'n',x:u.x,lat:u.lat,txt:'射日！',col:'#ffd36a',big:1});B.line=u.a.n+'射日，'+SSV.sun.n[(u.a.lv||1)-1]+' 箭齊發！'}u.atkT=ATK_T;u.cd=u.R.cd}
 else if(tg){const mg=u.mg?{...u.mg,n:u.mg.n||1+Math.floor(Math.random()*5)}:null;if(mg&&mg.m!=='blast')magic(u,tg,mg);else B.pr.push({x:u.x,lat:u.lat,t:tg,tx:tg.x,tl:tg.lat,d:u.atk,k:u.k,ty:mg?'orb':u.R.proj,mg,cur:ss==='curse'?SSV.curse.v[(u.a.lv||1)-1]:0});u.atkT=ATK_T;u.cd=u.R.cd}else u.cd=.15}}
 if(g.hp>0){g.hitT=Math.max(0,g.hitT-dt);g.cd-=dt;if(g.cd<=0){const tg=lead(e=>e.x<=TX+640);if(tg){B.pr.push({x:TX+30,lat:.5,t:tg,tx:tg.x,tl:tg.lat,d:g.atk,k:'god',ty:'gold',aoe:0});g.cd=1.2}else g.cd=.2}B.skT+=dt;if(B.skT>=8){B.skT=0;skill()}}
 for(const pr of B.pr){if(pr.ln){if(lnStep(pr,dt,B.es,e=>{dmgE(e,pr.d,pr.k);addFx({k:'sunh',x:e.x,lat:e.lat,life:.35,fly:e.fly})}))pr.done=true;continue}if(!pr.t.dead){pr.tx=pr.t.x;pr.tl=pr.t.lat}const dx=pr.tx-pr.x,dl=(pr.tl-pr.lat)*240,ds=Math.hypot(dx,dl),st=(pr.ty==='orb'?650:950)*dt;
