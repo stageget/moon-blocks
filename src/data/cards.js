@@ -7,7 +7,7 @@ const POOL=[
 {n:'香爐',r:'中',t:'輔',a:0,h:3,g:4},{n:'廟公',r:'中',t:'輔',a:1,h:5,g:2,sp:'heal'},{n:'燈籠',r:'中',t:'輔',a:1,h:2,sp:'atk10'},{n:'平安符',r:'中',t:'輔',a:0,h:3,sp:'hp15'},
 {n:'破釜沉舟',r:'下下',t:'戰',a:16,h:8,ss:'berserk'},{n:'瘋道士',r:'下',t:'法',a:9,h:3,rg:300,ss:'talis'},{n:'枯井',r:'下',t:'坦',a:0,h:40,ss:'well'},
 {n:'借運',r:'下下',t:'輔',a:0,h:1,sp:'grudge',ss:'luck'},{n:'黑貓',r:'下下',t:'射',a:3,h:3,sp:'laugh',rg:380,ss:'curse'},
-{n:'虎爺',r:'上',t:'戰',a:6.7,h:15.7,req:5,rg:100}];
+{n:'虎爺',r:'上',t:'戰',a:6.7,h:15.7,req:5,rg:100,ss:'claw'}];
 const POOL_N=Object.fromEntries(POOL.map(p=>[p.n,p])),STARTER=['小鬼兵','鄉勇','竹籬','石敢當','弓兵','符咒','香爐','廟公'],CSM={1:1,2:1.2,3:1.45,4:1.75,5:2.1},CNEED={1:5,2:10,3:20,4:40},CCOST={1:300,2:800,3:1500,4:3000};
 // 品質倍率（q）與合成階級倍率（lv）：v2 讓一隻二階比兩隻一階弱一點，合成的好處是省格子
 const BALS={v1:{q:{weak:.5,norm:1,mut:1.5,gold:1.6,god:2.5},lv:{1:1,2:2.2,3:5}},v2:{q:{weak:.75,norm:1,mut:1.2,gold:1.3,god:1.6},lv:{1:1,2:1.7,3:3}}},BV=BALS[BAL];
@@ -19,18 +19,19 @@ const IC={千里眼:'👁️',后羿:'🏹',順風耳:'👂',鄉勇:'🧑‍🌾
 const ico=n=>IC[n]||'✦',TN={戰:'戰士',坦:'坦克',射:'射手',法:'法師',輔:'輔助'};
 const TC={戰:'#d8452f',坦:'#3f78c4',射:'#2f9a5b',法:'#8a55c9',輔:'#d9a21b'};
 const rgOf=p=>p.rg||ROLE[p.t].rng,mgOf=p=>p.mg||(p.t==='法'?{n:3,m:'blast'}:null),RL=r=>r<150?'近':r<=350?'中':r<=450?'遠':'超遠',MGT={blast:'爆炸',chain:'連鎖',beam:'貫穿'};
-const aDesc=p=>p.ss==='talis'?'隨機符咒':p.ss==='thunder'?'落雷・小範圍':p.ss==='pierce'?'貫穿・最多 '+SSV.pierce.n[(p.lv||1)-1]+' 隻':p.sp==='heal'?'治療隊友':mgOf(p)?'最多 '+(mgOf(p).n||'1–5')+' 隻・'+MGT[mgOf(p).m]:'單體';
+const aDesc=p=>p.ss==='talis'?'隨機符咒':p.ss==='thunder'?'落雷・小範圍':p.ss==='pierce'?'貫穿・最多 '+SSV.pierce.n[(p.lv||1)-1]+' 隻':p.ss==='claw'?'橫掃・最多 '+SSV.claw.n[(p.lv||1)-1]+' 隻':p.sp==='heal'?'治療隊友':mgOf(p)?'最多 '+(mgOf(p).n||'1–5')+' 隻・'+MGT[mgOf(p).m]:'單體';
 const ROLE={戰:{n:'戰士',pos:'f',mel:1,cd:1,blk:2,rng:90},坦:{n:'坦克',pos:'f',mel:1,cd:1.3,blk:3,rng:80},射:{n:'射手',pos:'b',cd:1.1,rng:430,proj:'arrow',blk:1},法:{n:'法師',pos:'b',cd:1.8,rng:330,proj:'orb',aoe:75,blk:1},輔:{n:'輔助',pos:'b',cd:1.5,rng:260,proj:'arrow',blk:1}};
 
 // 數值放大 10 倍（攻擊、血量），讓傷害數字比較可觀；妖怪、廟、補血也一起乘 SCALE
 const SCALE=10;POOL.forEach(p=>{p.a*=SCALE;p.h*=SCALE});
 // 上上籤專屬能力：每種能力的數值依階級（一階／二階／三階）變強，battle.js 讀 SSV、詳情顯示 SS
-const SSV={thunder:{r:[90,120,120],bolts:[3,3,5],bm:.4},pierce:{n:[3,3,4],kb:[60,60,90]},bell:{dr:[.3,.3,.4],sh:[.4,.4,.6]},fortune:{p:[.15,.2,.25]},crit:{p:[.25,.3,.35],m:2.5},pair:{hp:.5,b:.5},sun:{every:3,n:[3,6,9],m:.4},berserk:{m:[2,2.5,3],burn:.04,heal:.1},luck:{p:[.1,.15,.2],c:[5,4,3]},curse:{v:[.2,.25,.3],t:4},well:{g:[10,20,30],dr:.2},gate:{dr:[0,.15,.3],doors:[1,2,2]},talis:{fail:[.15,.1,.05],dur:[1,1.3,1.6],w:{fire:.35,ice:.25,stun:.15,bolt:.10}}};
+const SSV={thunder:{r:[90,120,120],bolts:[3,3,5],bm:.4},pierce:{n:[3,3,4],kb:[60,60,90]},bell:{dr:[.3,.3,.4],sh:[.4,.4,.6]},fortune:{p:[.15,.2,.25]},crit:{p:[.25,.3,.35],m:2.5},pair:{hp:.5,b:.5},claw:{n:[3,4,5],r:110,sp:[.6,.7,.8]},sun:{every:3,n:[3,6,9],m:.4},berserk:{m:[2,2.5,3],burn:.04,heal:.1},luck:{p:[.1,.15,.2],c:[5,4,3]},curse:{v:[.2,.25,.3],t:4},well:{g:[10,20,30],dr:.2},gate:{dr:[0,.15,.3],doors:[1,2,2]},talis:{fail:[.15,.1,.05],dur:[1,1.3,1.6],w:{fire:.35,ice:.25,stun:.15,bolt:.10}}};
 const pc=x=>Math.round(x*100)+'%';
 const SS={thunder:{n:'天雷',d:l=>'攻擊改成從天而降的落雷，打中目標周圍一圈的所有妖怪；每第 3 次攻擊再隨機連劈 '+SSV.thunder.bolts[l-1]+' 道雷，每道 '+pc(SSV.thunder.bm)+' 傷害'},
  pierce:{n:'長槍貫穿',d:l=>'每次攻擊刺穿一直線，最多打到 '+SSV.pierce.n[l-1]+' 隻，並把妖怪往後推'},
  bell:{n:'金鐘罩',d:l=>'受到的傷害減少 '+pc(SSV.bell.dr[l-1])+'；每波第一次血量低於一半時，張開金色護罩吸收傷害'},
  fortune:{n:'招財進寶',d:l=>'小怪被打倒時，有 '+pc(SSV.fortune.p[l-1])+' 機率掉落 1 香油錢'},
+ claw:{n:'虎爪橫掃',d:l=>'每次攻擊用虎爪橫掃前方，抓到目標和周圍最多 '+SSV.claw.n[l-1]+' 隻地面妖怪；目標 100% 傷害，其他 '+pc(SSV.claw.sp[l-1])},
  pair:{n:'順風千里',fix:1,d:()=>'場上同時有千里眼時，攻擊範圍和千里眼一樣遠（超遠），而且打血量低於 '+pc(SSV.pair.hp)+' 的妖怪傷害 +'+pc(SSV.pair.b)},
  berserk:{n:'背水一戰',d:l=>'妖怪靠近後開始燃燒自己，每秒扣 '+pc(SSV.berserk.burn)+' 血；血越少攻擊越高，快見底時最高 ×'+SSV.berserk.m[l-1]+'；每打倒一隻妖怪回復 '+pc(SSV.berserk.heal)+' 血，殺得夠快就能一直維持殘血爆發，殺不到就會把自己燒完'},
  luck:{n:'借來的好運',d:l=>'每次擲筊，只要有香油錢就自動花 '+SSV.luck.c[l-1]+'，換這一擲聖筊機率 +'+pc(SSV.luck.p[l-1])},
