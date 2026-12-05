@@ -25,7 +25,7 @@ const ROLE={戰:{n:'戰士',pos:'f',mel:1,cd:1,blk:2,rng:90},坦:{n:'坦克',pos
 // 數值放大 10 倍（攻擊、血量），讓傷害數字比較可觀；妖怪、廟、補血也一起乘 SCALE
 const SCALE=10;POOL.forEach(p=>{p.a*=SCALE;p.h*=SCALE});
 // 上上籤專屬能力：每種能力的數值依階級（一階／二階／三階）變強，battle.js 讀 SSV、詳情顯示 SS
-const SSV={thunder:{r:[90,120,120],bolts:[3,3,5],bm:.4},pierce:{n:[3,3,4],kb:[60,60,90]},bell:{dr:[.3,.3,.4],sh:[.4,.4,.6]},fortune:{p:[.15,.2,.25]},crit:{p:[.25,.3,.35],m:2.5},pair:{hp:.5,b:.5},claw:{n:[3,4,5],r:110,sp:[.6,.7,.8]},sun:{every:3,n:[3,6,9],m:.4},berserk:{m:[2,2.5,3],burn:.04,heal:.1},luck:{p:[.1,.15,.2],c:[5,4,3]},curse:{v:[.2,.25,.3],t:4},well:{g:[10,20,30],dr:.2},gate:{dr:[0,.15,.3],doors:[1,2,2]},talis:{fail:[.15,.1,.05],dur:[1,1.3,1.6],w:{fire:.35,ice:.25,stun:.15,bolt:.10}}};
+const SSV={thunder:{r:[90,120,120],bolts:[3,3,5],bm:.4},pierce:{n:[3,3,4],kb:[60,60,90]},bell:{dr:[.3,.3,.4],sh:[.4,.4,.6]},fortune:{p:[.15,.2,.25]},crit:{p:[.25,.3,.35],m:2.5},pair:{hp:.5,b:.5},claw:{n:[3,4,5],r:110,sp:[.6,.7,.8]},sun:{every:3,n:[3,6,9],m:.4},berserk:{m:[2,2.5,3],burn:.04,heal:.1},luck:{p:[.1,.15,.2],c:[5,4,3]},curse:{v:[.2,.25,.3],t:4,jn:2,jr:170},well:{g:[10,20,30],dr:.2},gate:{dr:[0,.15,.3],doors:[1,2,2]},talis:{fail:[.15,.1,.05],dur:[1,1.3,1.6],w:{fire:.35,ice:.25,stun:.15,bolt:.10}}};
 const pc=x=>Math.round(x*100)+'%';
 const SS={thunder:{n:'天雷',d:l=>'攻擊改成從天而降的落雷，打中目標周圍一圈的所有妖怪；每第 3 次攻擊再隨機連劈 '+SSV.thunder.bolts[l-1]+' 道雷，每道 '+pc(SSV.thunder.bm)+' 傷害'},
  pierce:{n:'長槍貫穿',d:l=>'每次攻擊刺穿一直線，最多打到 '+SSV.pierce.n[l-1]+' 隻，並把妖怪往後推'},
@@ -35,7 +35,7 @@ const SS={thunder:{n:'天雷',d:l=>'攻擊改成從天而降的落雷，打中�
  pair:{n:'順風千里',fix:1,d:()=>'場上同時有千里眼時，攻擊範圍和千里眼一樣遠（超遠），而且打血量低於 '+pc(SSV.pair.hp)+' 的妖怪傷害 +'+pc(SSV.pair.b)},
  berserk:{n:'背水一戰',d:l=>'妖怪靠近後開始燃燒自己，每秒扣 '+pc(SSV.berserk.burn)+' 血；血越少攻擊越高，快見底時最高 ×'+SSV.berserk.m[l-1]+'；每打倒一隻妖怪回復 '+pc(SSV.berserk.heal)+' 血，殺得夠快就能一直維持殘血爆發，殺不到就會把自己燒完'},
  luck:{n:'借來的好運',d:l=>'每次擲筊，只要有香油錢就自動花 '+SSV.luck.c[l-1]+'，換這一擲聖筊機率 +'+pc(SSV.luck.p[l-1])},
- curse:{n:'厄運纏身',d:l=>'被黑貓打中的妖怪會被詛咒 '+SSV.curse.t+' 秒，期間受到的所有傷害 +'+pc(SSV.curse.v[l-1])},
+ curse:{n:'厄運纏身',d:l=>'被黑貓打中的妖怪會被詛咒 '+SSV.curse.t+' 秒，期間受到的所有傷害 +'+pc(SSV.curse.v[l-1])+'；厄運會傳染：被詛咒的妖怪死掉時，詛咒跳到附近 '+SSV.curse.jn+' 隻妖怪身上，可以一直連鎖下去'},
  well:{n:'枯井見底',d:l=>'戰鬥中香油錢少於 '+SSV.well.g[l-1]+' 時，自動嘲諷附近的妖怪，受到的傷害 -'+pc(SSV.well.dr)+'；錢多了就自動關掉'},
  talis:{n:'亂畫符',d:l=>'每次攻擊隨機丟一種符：火符（範圍爆炸）、冰符（減速）、定身符（定住）、雷符（3 倍傷害）；有 '+pc(SSV.talis.fail[l-1])+' 機率畫壞炸到自己'},
  gate:{n:'門神鎮守',d:l=>'門神這一排擋怪沒有上限，連會飛的妖怪、BOSS 也過不去，全部被擋下來打門神'+(SSV.gate.dr[l-1]?'；受到的傷害 -'+pc(SSV.gate.dr[l-1]):'')+'；BOSS 的衝撞或撲擊撞上門會被擋下，門破了之後那隻 BOSS 就不能再衝撞；門可以擋 '+SSV.gate.doors[l-1]+' 隻 BOSS，每波會修好'},
